@@ -1,8 +1,19 @@
 {
   "schemaVersion": 1,
   "id": "lodsync",
-  "name": "Voxy LOD Sync",
+  "name": "VoxyStream",
   "version": "${version}",
+  "description": "Server-side distant terrain streaming & synchronization for Voxy.",
+  "authors": [
+    "VoxyStream Contributors"
+  ],
+  "contact": {
+    "homepage": "https://github.com/NekoNekoNekoChan/voxystream",
+    "sources": "https://github.com/NekoNekoNekoChan/voxystream",
+    "issues": "https://github.com/NekoNekoNekoChan/voxystream/issues"
+  },
+  "license": "MITNC-1.1",
+  "icon": "assets/lodsync/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

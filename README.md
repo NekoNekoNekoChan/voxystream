@@ -9,7 +9,7 @@
 
 Voxy renders massive distances on the client, but on a multiplayer server players normally only see chunks they have personally visited. **VoxyStream** bridges that gap: the server pre-processes existing world terrain into a compact multi-resolution LOD pyramid and streams it directly to Voxy clients—coarse horizons first, then refining toward the player.
 
-![Sunrise over a river valley rendered via VoxyStream](docs/images/dawn.png)
+![VoxyStream — Sunrise over a river valley](docs/images/banner-dawn.png)
 
 ## Before & After
 

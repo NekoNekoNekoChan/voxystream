@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.lodsync.client.mixin",
+  "plugin": "dev.lodsync.client.OptionalVoxy",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["RendererAccess", "RendererMixin", "GenerationMixin", "FactoryMixin", "AsyncMixin", "IngestMixin", "NodeMixin"],
+  "injectors": {"defaultRequire": 1}
+}

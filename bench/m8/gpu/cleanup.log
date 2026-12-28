@@ -1,0 +1,112 @@
+Mon Dec 28 06:28:44 UTC 2026
+5cdd6cce3b153b01c5e5c4252ba321ddb604097f1622f6d5c59dd96431894fe5  lod_v2-pureshell6-visual.mv
+5cdd6cce3b153b01c5e5c4252ba321ddb604097f1622f6d5c59dd96431894fe5  server/world/lodsync/lod_v2-pureshell6-visual.mv
+7196f2d8700cf906676db98cc13cd4b98267c4ca4ba3e8c516e62070b21a5a3a  server/mods/fabric-api-0.155.2+26.1.2.jar
+f61eef53366a51315d7b7cc3ea3cecb4aa061d67fc89257adcff9204bebdfd5b  server/mods/voxy-lod-sync-0.4.0.jar
+f61eef53366a51315d7b7cc3ea3cecb4aa061d67fc89257adcff9204bebdfd5b  client/mods/voxy-lod-sync-0.4.0.jar
+f61eef53366a51315d7b7cc3ea3cecb4aa061d67fc89257adcff9204bebdfd5b  main/mods/voxy-lod-sync-0.4.0.jar
+f61eef53366a51315d7b7cc3ea3cecb4aa061d67fc89257adcff9204bebdfd5b  slow/mods/voxy-lod-sync-0.4.0.jar
+f61eef53366a51315d7b7cc3ea3cecb4aa061d67fc89257adcff9204bebdfd5b  twin/mods/voxy-lod-sync-0.4.0.jar
+server classpath filenames
+fabric-loader-0.19.3.jar
+asm-9.10.1.jar
+asm-analysis-9.10.1.jar
+asm-commons-9.10.1.jar
+asm-tree-9.10.1.jar
+asm-util-9.10.1.jar
+sponge-mixin-0.17.3+mixin.0.8.7.jar
+dev-launch-injector-0.2.1+build.8.jar
+fabric-log4j-util-1.0.2.jar
+lz4-java-1.10.1.jar
+azure-json-1.4.0.jar
+oshi-core-6.9.0.jar
+gson-2.13.2.jar
+failureaccess-1.0.3.jar
+guava-33.5.0-jre.jar
+icu4j-77.1.jar
+msal4j-1.23.1.jar
+authlib-7.0.63.jar
+blocklist-1.0.10.jar
+brigadier-1.3.10.jar
+datafixerupper-9.0.19.jar
+jtracy-1.0.37.jar
+jtracy-1.0.37-natives-linux.jar
+logging-1.6.11.jar
+patchy-2.2.10.jar
+text2speech-1.18.11.jar
+commons-codec-1.19.0.jar
+commons-io-2.20.0.jar
+netty-buffer-4.2.7.Final.jar
+netty-codec-base-4.2.7.Final.jar
+netty-codec-compression-4.2.7.Final.jar
+netty-codec-http-4.2.7.Final.jar
+netty-common-4.2.7.Final.jar
+netty-handler-4.2.7.Final.jar
+netty-resolver-4.2.7.Final.jar
+netty-transport-classes-epoll-4.2.7.Final.jar
+netty-transport-classes-kqueue-4.2.7.Final.jar
+netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar
+netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar
+netty-transport-native-unix-common-4.2.7.Final.jar
+netty-transport-4.2.7.Final.jar
+fastutil-8.5.18.jar
+jna-platform-5.17.0.jar
+jna-5.17.0.jar
+jopt-simple-5.0.4.jar
+commons-compress-1.28.0.jar
+commons-lang3-3.19.0.jar
+log4j-api-2.25.2.jar
+log4j-core-2.25.2.jar
+log4j-slf4j2-impl-2.25.2.jar
+jorbis-0.0.17.jar
+joml-1.10.8.jar
+jspecify-1.0.0.jar
+slf4j-api-2.0.17.jar
+netty-transport-native-kqueue-4.2.7.Final-osx-x86_64.jar
+netty-transport-native-kqueue-4.2.7.Final-osx-aarch_64.jar
+minecraft-extracted_server.jar
+server mods
+fabric-api-0.155.2+26.1.2.jar
+voxy-lod-sync-0.4.0.jar
+client mods
+fabric-api-0.155.2+26.1.2.jar
+probe.jar
+sodium-fabric-0.9.1+mc26.1.2.jar
+voxy-0.2.18-beta-26.1.2.jar
+voxy-lod-sync-0.4.0.jar
+{
+  "enabled": true,
+  "enable_rendering": true,
+  "ingest_enabled": false,
+  "section_render_distance": 16.0,
+  "service_threads": 5,
+  "sub_division_size": 64.0,
+  "use_environmental_fog": false,
+  "dont_use_sodium_builder_threads": false
+}
+fov:0.0
+fullscreen:false
+gamma:0.9
+renderClouds:"false"
+renderDistance:8
+direct rendering: Yes
+OpenGL vendor string: NVIDIA Corporation
+OpenGL renderer string: Tesla V100-SXM2-32GB/PCIe/SSE2
+Screen 0: minimum 320 x 200, current 1024 x 768, maximum 16384 x 16384
+server.pid 3142928 exited
+main/pid 3148631 exited
+client/pid 3145515 exited
+twin/pid 3148765 exited
+slow/pid 3146468 exited
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      4096               *:25565            *:*
+ActiveState=active
+ActiveEnterTimestamp=Sun 2026-12-27 19:28:44 UTC
+MainPID=2620799
+Mon Dec 28 06:30:06 UTC 2026
+Removed isolated working directory /tmp/m8_gpu_verify
+ActiveState=active
+ActiveEnterTimestamp=Sun 2026-12-27 19:28:44 UTC
+MainPID=2620799
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      4096               *:25565            *:*

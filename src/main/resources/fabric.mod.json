@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "lodsync",
+  "name": "Voxy LOD Sync",
+  "version": "${version}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.lodsync.server.SyncMod"
+    ],
+    "client": [
+      "dev.lodsync.client.ClientMod"
+    ]
+  },
+  "mixins": [
+    "lodsync.mixins.json",
+    {
+      "config": "lodsync.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "minecraft": "26.1.2",
+    "fabricloader": ">=0.14.22",
+    "fabric-api": ">=0.144.3",
+    "java": ">=25"
+  }
+}

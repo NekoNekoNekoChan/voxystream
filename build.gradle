@@ -1,0 +1,82 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.20'
+}
+group = 'dev.lodsync'
+version = '0.4.0'
+base { archivesName = project.archives_base_name }
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        lodsync {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:26.1.2'
+    implementation 'net.fabricmc:fabric-loader:0.19.3'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.155.2+26.1.2'
+    clientCompileOnly files('libs/voxy-0.2.18-beta-26.1.2.jar')
+    include implementation('io.airlift:aircompressor:0.27')
+    include implementation('com.h2database:h2:2.4.240')
+    testImplementation 'junit:junit:4.13.2'
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+// Audit the actual universal artifact, including nested dependency bytecode.
+tasks.register('checkServerIsolation') {
+    dependsOn jar
+    inputs.file(jar.archiveFile)
+    doLast {
+        def denied = ['me/cortex/voxy', 'net/caffeinemc/mods/sodium', 'org/lwjgl',
+                      'net/minecraft/client/', 'dev/lodsync/client/']
+        int count = 0
+        def inspect
+        inspect = { InputStream stream ->
+            new java.util.zip.ZipInputStream(stream).withCloseable { zip ->
+                for (def entry = zip.nextEntry; entry != null; entry = zip.nextEntry) {
+                    if (entry.name.endsWith('.jar')) {
+                        inspect(new ByteArrayInputStream(zip.readAllBytes()))
+                    } else if (entry.name.endsWith('.class') && !entry.name.startsWith('dev/lodsync/client/')) {
+                        String code = new String(zip.readAllBytes(), 'ISO-8859-1').replace('.', '/')
+                        def forbidden = denied.find { code.contains(it) }
+                        if (forbidden) throw new GradleException("Forbidden reference in ${entry.name} -> $forbidden")
+                        count++
+                    }
+                }
+            }
+        }
+        jar.archiveFile.get().asFile.withInputStream { inspect(it) }
+        if (!count) throw new GradleException('Missing common classes')
+        logger.lifecycle("Checked $count non-client classes including nested dependencies")
+    }
+}
+check.dependsOn checkServerIsolation
+
+// Frontier staging tests run without a Voxy runtime.
+sourceSets.test.compileClasspath += sourceSets.client.output
+sourceSets.test.runtimeClasspath += sourceSets.client.output
+
+// Offline synthetic MCA and planning benchmark. Never part of the mod JAR.
+tasks.register('m6Bench', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.lodsync.server.OffthreadBench'
+    maxHeapSize = '2g'
+}
+
+// Replay captured v2 frame lengths through the production scheduler, with a virtual 20 TPS clock.
+tasks.register('m8Bench', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.lodsync.server.ReleaseBench'
+    maxHeapSize = '1500m'
+}

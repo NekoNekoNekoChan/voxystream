@@ -1,0 +1,62 @@
+	- fabric-api 0.155.2+26.1.2
+	- fabricloader 0.19.3
+	- lodsync 0.4.0
+	- minecraft 26.1.2
+[06:18:00] [main/INFO]: LOD config {"l0HotLimit":128,"coarseCacheLimit":8192,"maxStreamRadius":512,"bytesPerSecond":2097152,"burstBytes":262144,"clientManifestLimit":12288,"globalBytesPerSecond":8388608,"globalBurstBytes":1048576,"clientCacheMaxBytes":536870912,"maxBatchBytes":98304,"chunkSamplesPerTick":8,"persistenceEnabled":true,"liveCaptureEnabled":false,"autoPrewarmEnabled":false,"prewarmWhenPlayersOnline":true,"surfaceMode":true,"normalizeVisualPalette":true,"cullInteriorAllLevels":true,"surfaceProfile":"pure_shell","surfaceDepth":6,"zstdLevel":9,"minRingAnchor":8,"compactStoreOnStartup":false,"persistRootViews":true,"maxStoreBytes":2147483648,"minFreeDiskBytes":16106127360,"persistFlushSeconds":10,"persistCommitBatch":128,"hotGridLimit":2048,"blobCacheLimit":8192,"readWorkers":2,"planWorkers":1,"analysisWorkers":2,"prewarmDimension":"minecraft:overworld","prewarmOrder":"recent","prewarmCenterX":0,"prewarmCenterZ":0,"prewarmMaxRegions":64,"prewarmMaxLivePending":0,"prewarmIdleChunksPerSec":32,"prewarmOnlineChunksPerSec":4,"cullFarInterior":true,"simplifyFarLight":true,"playerFollowPrewarmEnabled":false,"playerFollowRegionRadius":2,"playerFollowMaxRegionsPerPlayer":16,"prewarmMaxMspt":25.0}
+[06:18:00] [main/WARN]: Error reading pack metadata, attempting fallback type
+com.google.gson.JsonParseException: Pack declares support for version newer than 81, but is missing mandatory fields min_format and max_format
+[06:18:03] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25533
+[06:18:03] [Server thread/INFO]: RCON running on 127.0.0.1:25534
+[06:18:03] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[06:18:03] [Server thread/INFO]: LOD v0.4.0 planWorkers=1 analysisWorkers=2 readWorkers=2
+[06:18:03] [Server thread/INFO]: LOD globalBytesPerSecond=8388608 globalBurstBytes=1048576 bytesPerSecond=2097152 burstBytes=262144
+[06:18:03] [Server thread/INFO]: LOD overworld sampling=pureshell6-visual surfaceProfile=pure_shell surfaceDepth=6
+[06:18:04] [Server thread/INFO]: LOD loaded minecraft:overworld L0..4=[0, 110375, 19169, 3901, 876] pending=0 busy=false errors=0 hotGrid=0 liveCols=0 coldReads=0 dirtyToMipP95ms=0  db=/tmp/m8_gpu_verify/server/world/lodsync/lod_v2-pureshell6-visual.mv bytes=742219776 free=30474543104 commits=0 hotBlob=0 refreshPending=0 readsPending=0 failed=false diskGuard=false
+[06:18:04] [Server thread/INFO]: LOD loaded minecraft:the_end L0..4=[0, 25, 6, 3, 3] pending=0 busy=false errors=0 hotGrid=0 liveCols=0 coldReads=0 dirtyToMipP95ms=0  db=/tmp/m8_gpu_verify/server/world/lodsync/lod_v2-pureshell6-visual.mv bytes=742219776 free=30474543104 commits=0 hotBlob=0 refreshPending=0 readsPending=0 failed=false diskGuard=false
+[06:18:04] [Server thread/INFO]: LOD loaded minecraft:the_nether L0..4=[0, 0, 0, 0, 0] pending=0 busy=false errors=0 hotGrid=0 liveCols=0 coldReads=0 dirtyToMipP95ms=0  db=/tmp/m8_gpu_verify/server/world/lodsync/lod_v2-pureshell6-visual.mv bytes=742219776 free=30474543104 commits=0 hotBlob=0 refreshPending=0 readsPending=0 failed=false diskGuard=false
+[06:18:40] [Server thread/INFO]: [Rcon: Gamerule advance_time is now set to: false]
+[06:18:40] [Server thread/INFO]: [Rcon: Gamerule advance_weather is now set to: false]
+[06:18:40] [Server thread/INFO]: [Rcon: Gamerule random_tick_speed is now set to: 0]
+[06:18:40] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[06:18:40] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:19:06] [Server thread/INFO]: M8View joined the game
+[06:19:11] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:19:11] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[06:19:29] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:19:29] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[06:19:31] [Server thread/INFO]: LOD start player=M8View dimension=minecraft:overworld radius=512 vanilla=8
+[06:19:57] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:19:57] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[06:20:02] [Server thread/INFO]: LOD end player=M8View dimension=minecraft:overworld reason=disconnect bytes=2558193 compressedBytes=2447672 bodies=1304 prewarmBodies=1286
+[06:20:02] [Server thread/INFO]: M8View lost connection: Disconnected
+[06:20:02] [Server thread/INFO]: M8View left the game
+[06:20:29] [Server thread/INFO]: M8View joined the game
+[06:20:32] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:20:32] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[06:20:35] [Server thread/INFO]: LOD start player=M8View dimension=minecraft:overworld radius=512 vanilla=8
+[06:21:39] [Server thread/INFO]: M8Slow joined the game
+[06:22:00] [Server thread/INFO]: LOD end player=M8View dimension=minecraft:overworld reason=disconnect bytes=5323293 compressedBytes=4806388 bodies=1955 prewarmBodies=1953
+[06:22:00] [Server thread/INFO]: M8View lost connection: Disconnected
+[06:22:00] [Server thread/INFO]: M8View left the game
+[06:22:06] [Server thread/INFO]: LOD start player=M8Slow dimension=minecraft:overworld radius=512 vanilla=8
+[06:22:34] [Server thread/INFO]: LOD end player=M8Slow dimension=minecraft:overworld reason=disconnect bytes=2584587 compressedBytes=2458386 bodies=1498 prewarmBodies=1480
+[06:22:34] [Server thread/INFO]: M8Slow lost connection: Disconnected
+[06:22:34] [Server thread/INFO]: M8Slow left the game
+[06:23:18] [Server thread/INFO]: M8View joined the game
+[06:23:26] [Server thread/INFO]: M8Twin joined the game
+[06:23:31] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:23:31] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[06:24:06] [Server thread/INFO]: LOD start player=M8Twin dimension=minecraft:overworld radius=512 vanilla=8
+[06:24:06] [Server thread/INFO]: LOD start player=M8View dimension=minecraft:overworld radius=512 vanilla=8
+[06:24:36] [Server thread/INFO]: LOD end player=M8Twin dimension=minecraft:overworld reason=disconnect bytes=2582878 compressedBytes=2458277 bodies=1497 prewarmBodies=1479
+[06:24:36] [Server thread/INFO]: M8Twin lost connection: Disconnected
+[06:24:36] [Server thread/INFO]: M8Twin left the game
+[06:26:26] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:26:50] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:27:22] [Server thread/INFO]: [Rcon: Set minecraft:overworld to time marker minecraft:noon]
+[06:28:00] [Server thread/INFO]: LOD end player=M8View dimension=minecraft:overworld reason=disconnect bytes=7811799 compressedBytes=6661790 bodies=3277 prewarmBodies=3259
+[06:28:00] [Server thread/INFO]: M8View lost connection: Disconnected
+[06:28:00] [Server thread/INFO]: M8View left the game
+[06:28:03] [Server thread/INFO]: Stopping server
+[06:28:03] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[06:28:03] [Server thread/INFO]: Thread RCON Listener stopped

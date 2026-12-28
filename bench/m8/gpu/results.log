@@ -1,0 +1,37 @@
+A [06:19:39] [Render thread/INFO]: [STDOUT]: STAT 1798438779206 14 (-1359646.5, 175.0, -640404.5) fixture off active=true connected=true received=[0, 202, 259, 182, 661] L0=0 L1=202 L2=259 L3=182 L4=661 compressedBytes=2447672 firstSectionMs=226 firstPublishMs=329 fallback=0 capacity=5120 radius=512 vanilla=8 voxyDist=16.0 manifest=1624 tiles=1624 published=1624 hits=320 pending=0 awaiting=0 errors=0 views=1624 local=0 reads=7790 meshes=1564 stale=62 used=5193728 limit=536870912 disabled=false
+max WIRE gap ms 856
+frames 1304 first/last receive HEAD ms per level {4: (218, 3021), 3: (3021, 4004), 2: (4004, 5006), 1: (5007, 6229)}
+publish TAIL ms first / roots / all 331 3179 7052
+heartbeat events since first WIRE 1
+NodeManager warnings including subsequent photography 704
+B [06:20:46] [Render thread/INFO]: [STDOUT]: STAT 1798438846089 23 (-1359646.5, 175.0, -640404.5) fixture off active=true connected=true received=[0, 0, 0, 0, 0] L0=0 L1=0 L2=0 L3=0 L4=0 compressedBytes=0 firstSectionMs=-1 firstPublishMs=646 fallback=0 capacity=5120 radius=512 vanilla=8 voxyDist=16.0 manifest=1624 tiles=1624 published=1624 hits=1624 pending=0 awaiting=0 errors=0 views=1624 local=0 reads=8795 meshes=1664 stale=57 used=5193728 limit=5193728 disabled=false
+frames 0 first/last receive HEAD ms per level {}
+publish TAIL ms first / roots / all 648 6813 10549
+heartbeat events since first WIRE n/a
+NodeManager warnings including subsequent photography 3659
+C [06:22:25] [Render thread/INFO]: [STDOUT]: STAT 1798438945304 17 (-1359645.2038794237, 175.0, -640403.5583616579) fixture off active=true connected=true received=[0, 323, 272, 241, 662] L0=0 L1=323 L2=272 L3=241 L4=662 compressedBytes=2458386 firstSectionMs=208 firstPublishMs=310 fallback=0 capacity=5120 radius=512 vanilla=8 voxyDist=16.0 manifest=1624 tiles=1624 published=1624 hits=126 pending=0 awaiting=0 errors=0 views=1624 local=0 reads=13578 meshes=2925 stale=126 used=1048576 limit=1048576 disabled=false
+max WIRE gap ms 498
+frames 1498 first/last receive HEAD ms per level {4: (198, 8723), 3: (8723, 11724), 2: (11724, 14725), 1: (14725, 18904)}
+publish TAIL ms first / roots / all 311 8740 18944
+heartbeat events since first WIRE 2
+NodeManager warnings including subsequent photography 301
+D1 [06:24:27] [Render thread/INFO]: [STDOUT]: STAT 1798439067090 17 (-1359646.5, 175.0, -640404.5) fixture off active=true connected=true received=[0, 323, 272, 241, 661] L0=0 L1=323 L2=272 L3=241 L4=661 compressedBytes=2458277 firstSectionMs=240 firstPublishMs=321 fallback=0 capacity=5120 radius=512 vanilla=8 voxyDist=16.0 manifest=1624 tiles=1624 published=1624 hits=127 pending=0 awaiting=0 errors=0 views=1624 local=0 reads=14182 meshes=3134 stale=111 used=5193728 limit=536870912 disabled=false
+max WIRE gap ms 969
+frames 1497 first/last receive HEAD ms per level {4: (232, 10000), 3: (10001, 12404), 2: (12404, 16001), 1: (16001, 19999)}
+publish TAIL ms first / roots / all 323 10025 20013
+heartbeat events since first WIRE 1
+NodeManager warnings including subsequent photography 6466
+D2 [06:24:27] [Render thread/INFO]: [STDOUT]: STAT 1798439067222 17 (-1359646.5, 175.0, -640404.5) fixture off active=true connected=true received=[0, 323, 272, 241, 661] L0=0 L1=323 L2=272 L3=241 L4=661 compressedBytes=2458277 firstSectionMs=213 firstPublishMs=332 fallback=0 capacity=5120 radius=512 vanilla=8 voxyDist=16.0 manifest=1624 tiles=1624 published=1624 hits=127 pending=0 awaiting=0 errors=0 views=1624 local=0 reads=12693 meshes=2751 stale=103 used=5193728 limit=536870912 disabled=false
+max WIRE gap ms 745
+frames 1497 first/last receive HEAD ms per level {4: (208, 8422), 3: (8422, 11456), 2: (11457, 15193), 1: (15193, 19332)}
+publish TAIL ms first / roots / all 334 8522 19403
+heartbeat events since first WIRE 2
+NodeManager warnings including subsequent photography 301
+A RCON full observation window samples / smoothed MSPT median / max 30 0.467 1.24
+writable=false samples 0
+B RCON full observation window samples / smoothed MSPT median / max 24 0.715 8.247
+writable=false samples 0
+C RCON full observation window samples / smoothed MSPT median / max 56 0.464 1.109
+writable=false samples 0
+D RCON full observation window samples / smoothed MSPT median / max 60 0.621 1.504
+writable=false samples 0

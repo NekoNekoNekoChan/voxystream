@@ -1,7 +1,7 @@
 # VoxyStream
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.1.2-brightgreen.svg)](https://www.minecraft.net/)
-[![Loader](https://img.shields.io/badge/Fabric-0.19.3+-blue.svg)](https://fabricmc.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.1%20~%2026.1.2-brightgreen.svg)](https://www.minecraft.net/)
+[![Loader](https://img.shields.io/badge/Fabric-0.18.4+-blue.svg)](https://fabricmc.net/)
 [![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://adoptium.net/)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
@@ -99,10 +99,10 @@ Different server LOD tools make very different trade-offs in wire format, stream
 
 ## Requirements
 
-- **Minecraft**: `26.1.2`
-- **Mod Loader**: Fabric Loader `0.19.3+` & Fabric API `0.155.2+26.1.2`
+- **Minecraft**: `26.1`, `26.1.1`, `26.1.2` (`~26.1`)
+- **Mod Loader**: Fabric Loader `0.18.4+` & Fabric API `0.144.0+`
 - **Java**: `25`
-- **Client (optional per player)**: Voxy `0.2.18-beta` (recommended) or the supported `0.2.14-alpha` build
+- **Client (optional per player)**: Voxy `0.2.18-beta` (recommended), `0.2.16-beta`, `0.2.15-beta`, or `0.2.14-alpha` (`26.1` / `26.1.1`: `0.2.14-alpha`, `0.2.15-beta`; `26.1.2`: all 4)
 
 > **Note**: The mod ID is `lodsync` and the current `0.4.0` universal JAR is named `voxy-lod-sync-0.4.0.jar`.
 

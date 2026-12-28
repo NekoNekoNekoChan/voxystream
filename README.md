@@ -34,6 +34,69 @@ More 1080p screenshots in [docs/SHOWCASE.md](docs/SHOWCASE.md).
 
 ---
 
+## Bandwidth & Comparisons
+
+### 1. VoxyStream vs. Vanilla Chunk Streaming
+
+Measured on a real Earth-height overworld (`Y -64..1455`, ~`9.75 KiB/chunk` vanilla compressed average from the same 25-region `.mca` sample; warm reconnects send **0 B** of section bodies via content-addressed client caching):
+
+| Coverage Area | Vanilla Chunk Streaming *(est.)* | VoxyStream (`pure_shell`, 6-block) | Reduction |
+| --- | ---: | ---: | ---: |
+| 9 regions (~9,216 chunks, cold start) | ~88 MiB | **0.86 MiB** *(measured: 897 KiB)* | **~100×** |
+| 25 regions (23,109 full chunks, 2 views) | ~220 MiB | **1.89 MiB** *(measured: 1,978 KiB)* | **~116×** |
+| 256-chunk radius circle (~206k chunks) | ~1.91 GiB | **~1.6–1.9 MiB** *(scaled from M5)* | **~1,000×** |
+| 512-chunk radius circle (~824k chunks) | ~7.66 GiB | **~3.5–4.0 MiB** *(scaled from M5)* | **~2,000×** |
+| Server disk storage (11,418-region world) | 54.84 GiB (`.mca`) | **~4.57 GiB** *(compacted extrap.)* | **~12×** |
+
+### 2. Sampling Profile Impact (Same 25-Region Terrain)
+
+Every profile is selectable in `config/lodsync.json` (each uses its own isolated `.mv` database):
+
+| Profile (`surfaceMode` / `surfaceProfile` / `surfaceDepth`) | Cold Start Wire | 2-Spot Total Wire | Compacted Disk / Region | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Full 3D (`surfaceMode = false`) | 3.30 MiB | 6.44 MiB | 1,892 KiB | Preserves full underground caves |
+| Conservative (`true` / `conservative` / `16`) | 2.01 MiB (-39%) | 4.15 MiB (-36%) | 1,042 KiB | Keeps cave mouths & deep overhangs |
+| **`pure_shell` (`true` / `pure_shell` / `6`, default)** | **0.86 MiB (-74%)** | **1.89 MiB (-71%)** | **420 KiB** | Best bandwidth & storage; enables high cross-section hash dedup (729/2,149 cache hits even on cold run) |
+
+### 3. Bandwidth & Multiplayer Scaling (`v0.4.0`)
+
+**Live client–server tests** (loopback TCP, Tesla V100, `vanilla = 8`, `Voxy = 16`, negotiated radius `512`, real Earth world with ~34% local coverage = 1,624 sections / 788 L4 roots):
+
+| Setting / Scenario | First Publish | All L4 Published | All Sections Published | Wire Payload | Server MSPT (median) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default cold start (`2 MiB/s`) | 329 ms | **3.18 s** | **7.05 s** | **2.33 MiB** | 0.47 ms |
+| Warm reconnect (client cache hit) | 646 ms | 6.81 s | 10.55 s | **0 B** | 0.72 ms |
+| Tight per-player cap (`128 KiB/s`) | 310 ms | 8.74 s | 18.94 s | 2.34 MiB | 0.46 ms |
+| 2 players sharing `256 KiB/s` | 321 ms | 10.03 s | 20.01 s | 2.34 MiB each | 0.62 ms |
+
+**Multiplayer & low-bandwidth scheduler stress tests** (20 TPS virtual-clock replay of full-coverage `512`-radius conservative frames = 3,015 sections / `7.13 MiB` cold payload per player; time = last player finished):
+
+| Radius & Load | Global Cap | Per-Player Cap | All L4 Sent | All Sections Sent | Per-Player Avg Rate | Jain Fairness |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 256, 1 player (cold) | 8 MiB/s | 2 MiB/s | 0.75 s | 2.10 s | — | — |
+| 512, 1 player (cold) | 8 MiB/s | 2 MiB/s | 2.65 s | 4.00 s | — | — |
+| 512, 1 player (low BW) | 8 MiB/s | 64 KiB/s | 75.00 s | 114.40 s | ~64 KiB/s | — |
+| 512, 1 player (low BW) | 8 MiB/s | 128 KiB/s | 37.45 s | 57.05 s | ~128 KiB/s | — |
+| 512, 10 players | 2 MiB/s | 2 MiB/s | 24.25 s | 36.35 s | 209.0 KiB/s | 0.99999 |
+| 512, 20 players | 8 MiB/s | 2 MiB/s | 12.50 s | 18.35 s | 411.1 KiB/s | 0.99990 |
+| 512, 20 players | 2 MiB/s | 2 MiB/s | 49.00 s | 73.30 s | 103.5 KiB/s | 1.00000 |
+| 512, 50 players (extreme) | 512 KiB/s | 256 KiB/s | 494.00 s | 741.80 s | 10.3 KiB/s | ~1.00000 |
+
+> **Off-thread CPU impact**: Moving 512-chunk view planning off the server thread cut main-thread planning time by **95.1%** (`6.37 ms → 0.31 ms` median; 20-player scheduling tick P95 `0.14–0.34 ms`), and 4 analysis workers achieved **2.59×** batch throughput over single-threaded processing.
+
+### 4. How It Compares to Other Server-Side LOD Approaches
+
+Different server LOD tools make very different trade-offs in wire format, streaming order, and bandwidth control:
+
+| Approach | What Goes Over the Wire | Fill Order | Bandwidth & Flow Control | Server Dependencies & Trade-Offs |
+| --- | --- | --- | --- | --- |
+| **VoxyStream** *(this mod)* | Pre-mipped L1–L4 pyramid (`pure_shell` 6-block + Format 3 Zstd); **0 B** bodies on cache hit | **Coarse-first** (L4 skyline in seconds, then L3 → L2 → L1 by gaze) | Global cap + per-player token bucket, round-robin 2:1 coarse priority, Netty backpressure | **Zero Voxy/Sodium/LWJGL on server**; read-only prewarm (never runs worldgen); folds deep caves by default |
+| **Chunk-forwarding / L0-push Voxy mods** *(e.g. raw chunk-section pushers or spiral voxel pushers)* | Full chunk sections or un-pyramided voxel packets sent outward for clients to ingest | Near-to-far spiral or on-chunk-gen push | Typically tick/packet-count caps (`sections/tick`); bursts easily with multiple players or live worldgen | Simple mental model and keeps full block data, but wire cost scales steeply with radius (`O(r²)` at L0) and horizons fill last |
+| **Distant Horizons (Server-Side)** | Server-generated DH LOD columns stored in SQLite | Near-to-far sync-on-load | Per-player & global KB/s caps (official wiki default: `500 KB/s` per player, ~5–10 LODs/s in vanilla worlds) + optional adaptive throttling | Mature ecosystem with server-side distant worldgen, but requires DH on both ends (different renderer from Voxy), heavier server CPU during distant gen, and multi-GB client SQLite caches for large radii |
+| **Vanilla Chunk Streaming** | Full playable chunks (`~8–11 KiB/chunk`) | Near-to-far | Server view-distance cap only | Required for gameplay & physics, but unusable beyond ~32–64 chunks (`~7.7 GiB` for 512 radius) |
+
+---
+
 ## Requirements
 
 - **Minecraft**: `26.1.2`
@@ -68,7 +131,7 @@ See [docs/COMMANDS.md](docs/COMMANDS.md) for the full command list and all 47 co
 
 ---
 
-## Bandwidth Tuning
+## Recommended Bandwidth Presets
 
 All budgets are in bytes/sec (LOD application layer). Leave headroom for vanilla chunks, keep-alives, and other mods. Every setting below hot-reloads without restarting:
 
@@ -88,25 +151,6 @@ Example on a tight uplink:
 ```
 
 Clients cap their own local disk cache via `clientCacheMaxBytes` in their local `config/lodsync.json` (default `512 MiB`, shared across servers/dimensions; set `0` to disable disk caching).
-
----
-
-## Performance Snapshot
-
-### Live Client–Server Tests (`v0.4.0`, loopback TCP, Tesla V100)
-Measured on a real Earth-height world (`Y -64..1455`, partial ~34% coverage within 512-chunk radius, 1,624 sections / 788 L4 roots, `vanilla = 8`, `Voxy = 16`):
-
-| Scenario | First Section / Publish | All L4 Published | All Sections Published | Wire Payload | Server MSPT (median) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Cold start (`2 MiB/s`) | 226 / 329 ms | **3.18 s** | **7.05 s** | **2.33 MiB** | 0.47 ms |
-| Warm reconnect (cache hit) | — / 646 ms | 6.81 s | 10.55 s | **0 B** | 0.72 ms |
-| Throttled single player (`128 KiB/s`) | 208 / 310 ms | 8.74 s | 18.94 s | 2.34 MiB | 0.46 ms |
-| 2 players sharing `256 KiB/s` | 240 / 321 ms | 10.03 s | 20.01 s | 2.34 MiB each | 0.62 ms |
-
-### Compression & Scale
-- **Storage (`pure_shell` 6-block default)**: ~`420 KiB` per full region compacted (~`10.25 MiB` for 25 regions / 23,109 full chunks)—a **59.7%** reduction over the 16-block conservative surface mode and **~20× smaller** than raw `.mca` files.
-- **Off-thread speedup**: Moving 512-chunk view planning off the server thread cut main-thread planning time by **95.1%** (`6.37 ms → 0.31 ms` median); 4 analysis workers achieved **2.59×** batch throughput over single-threaded processing.
-- **Multiplayer fairness (offline 20 TPS scheduler replay, 512 radius)**: 20 simultaneous cold starts sharing `8 MiB/s` completed all L4 roots in `12.5 s` and all sections in `18.35 s` (Jain fairness index `0.9999`, tick P95 `0.34 ms`).
 
 ---
 

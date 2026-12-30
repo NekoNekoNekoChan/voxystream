@@ -69,7 +69,7 @@ public final class ClientSession {
     private long session;
     private int hits, failures, radius;
     private long receivedBytes, helloTime, firstSectionMs=-1, firstPublishMs=-1, nextWarning;
-    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("lodsync");
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("voxystream");
 
     private synchronized void warn(String phase,Entry e,Throwable cause) {
         long now=System.nanoTime();

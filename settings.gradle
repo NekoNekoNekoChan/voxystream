@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'voxy-lod-sync'
+rootProject.name = 'voxystream'

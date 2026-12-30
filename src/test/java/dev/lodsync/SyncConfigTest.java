@@ -10,7 +10,7 @@ public class SyncConfigTest {
     @Rule public TemporaryFolder dir=new TemporaryFolder();
 
     @Test public void generatedAndPartial() throws Exception {
-        var path=dir.getRoot().toPath().resolve("config/lodsync.json");
+        var path=dir.getRoot().toPath().resolve("config/voxystream.json");
         assertEquals(8192,SyncConfig.load(path).coarseCacheLimit);
         assertTrue(Files.readString(path).contains("clientManifestLimit"));
         Files.writeString(path,"{\"burstBytes\":10,\"chunkSamplesPerTick\":0,\"maxBatchBytes\":500000,\"bytesPerSecond\":2097152}");
@@ -30,7 +30,7 @@ public class SyncConfigTest {
     }
 
     @Test public void surfaceDefaultsFallbackAndBounds() throws Exception {
-        var path=dir.getRoot().toPath().resolve("lodsync.json");
+        var path=dir.getRoot().toPath().resolve("voxystream.json");
         var defaults=SyncConfig.load(path);
         assertTrue(defaults.surfaceMode);
         assertEquals("pure_shell",defaults.surfaceProfile);
@@ -51,7 +51,7 @@ public class SyncConfigTest {
     }
 
     @Test public void clampWithoutWeakeningQuotas() throws Exception {
-        var path=dir.getRoot().toPath().resolve("lodsync.json");
+        var path=dir.getRoot().toPath().resolve("voxystream.json");
         Files.writeString(path,"""
                 {"prewarmOrder":"all","prewarmMaxRegions":0,"hotGridLimit":-1,"readWorkers":1000,"planWorkers":0,"analysisWorkers":999,
                 "prewarmIdleChunksPerSec":7,"prewarmOnlineChunksPerSec":100,"maxStoreBytes":1234,

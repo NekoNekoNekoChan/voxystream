@@ -64,10 +64,10 @@ public final class ConfigManager {
         validate(next);
         SyncConfig.save(path,next);
         publish(next);
-        return key+"="+o.value(next)+" "+(o.hot?"[hot] Saved to lodsync.json. "+
+        return key+"="+o.value(next)+" "+(o.hot?"[hot] Saved to voxystream.json. "+
                 (key.equals("compactStoreOnStartup")?"Applies to startup compaction only.":
                         key.equals("clientCacheMaxBytes")?"Local client only, applies at next connection.":"Applied."):
-                "[restart required] Saved to lodsync.json; restart server to take effect.");
+                "[restart required] Saved to voxystream.json; restart server to take effect.");
     }
     public String reset(String key) throws IOException { return set(key,option(key).initial().toString()); }
     public synchronized String reload() throws IOException {
@@ -77,7 +77,7 @@ public final class ConfigManager {
         for (var o:OPTIONS.values()) if (!o.value(next).equals(o.value(state.live)))
             (o.hot?hot:restart).add(o.name());
         publish(next);
-        return "Reloaded lodsync.json [hot] "+hot+(restart.isEmpty()?"":" [restart required] "+restart);
+        return "Reloaded voxystream.json [hot] "+hot+(restart.isEmpty()?"":" [restart required] "+restart);
     }
 
     public static final class Option {

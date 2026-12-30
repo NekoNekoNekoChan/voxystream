@@ -25,7 +25,7 @@ public final class SyncMod implements ModInitializer {
     private static ScheduledThreadPoolExecutor executor;
     private static Background background;
     private static volatile MinecraftServer currentServer;
-    static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("lodsync");
+    static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("voxystream");
     private static long offlineBytes;
     private static LodStore store;
     static Prewarm prewarm;
@@ -46,7 +46,7 @@ public final class SyncMod implements ModInitializer {
     private static void start(MinecraftServer server) {
         var c=SyncConfig.get();
         LOG.info("LOD v{} planWorkers={} analysisWorkers={} readWorkers={}",
-                net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("lodsync").orElseThrow()
+                net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("voxystream").orElseThrow()
                         .getMetadata().getVersion().getFriendlyString(),c.planWorkers,c.analysisWorkers,c.readWorkers);
         LOG.info("LOD {}",Outbound.limits());
         LOG.info("LOD overworld sampling={} surfaceProfile={} surfaceDepth={}",LodStore.sampling(c),
@@ -57,7 +57,7 @@ public final class SyncMod implements ModInitializer {
             dims.add(new LodStore.Dimension(level.dimension().identifier().toString(),level.getMinY(),level.getHeight()));
         if (c.persistenceEnabled) {
             try {
-                store=new LodStore(root.resolve("lodsync").resolve(LodStore.fileName(c)),c,dims);
+                store=new LodStore(root.resolve("voxystream").resolve(LodStore.fileName(c)),c,dims);
             } catch (Exception e) { LOG.warn("LOD store unavailable, using bounded memory only",e); }
         }
         var targets=new HashMap<String,Prewarm.Target>();

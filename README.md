@@ -50,7 +50,7 @@ Measured on a real Earth-height overworld (`Y -64..1455`, ~`9.75 KiB/chunk` vani
 
 ### 2. Sampling Profile Impact (Same 25-Region Terrain)
 
-Every profile is selectable in `config/lodsync.json` (each uses its own isolated `.mv` database):
+Every profile is selectable in `config/voxystream.json` (each uses its own isolated `.mv` database):
 
 | Profile (`surfaceMode` / `surfaceProfile` / `surfaceDepth`) | Cold Start Wire | 2-Spot Total Wire | Compacted Disk / Region | Notes |
 | --- | ---: | ---: | ---: | --- |
@@ -103,20 +103,20 @@ All releases ship as a single universal JAR—drop the matching file for your Mi
 
 | Minecraft | Release Artifact (`v0.4.1`) | Branch | Java | Fabric Loader / API | Supported Voxy Builds *(client optional)* |
 | --- | --- | --- | --- | --- | --- |
-| `1.21.9` – `1.21.10` | `voxy-lod-sync-0.4.1+mc1.21.10.jar` | `mc1.21.10` | `21+` | `0.18.4+` / `0.134.1+` | `0.2.9-alpha` *(rec., Sodium `0.7.3`)*, `0.2.6-alpha`, `0.2.5-alpha` |
-| `1.21.11` | `voxy-lod-sync-0.4.1+mc1.21.11.jar` | `mc1.21.11` | `21+` | `0.18.4+` / `0.141.7+` | `0.2.16-beta` *(rec., Sodium `0.8.11`)*, `0.2.15-beta`, `0.2.13-alpha`, `0.2.12-alpha`, `0.2.11-alpha` |
-| `26.1` – `26.1.2` (`~26.1`) | `voxy-lod-sync-0.4.1.jar` | `main` | `25+` | `0.18.4+` / `0.144.0+` | `0.2.18-beta` *(rec.)*, `0.2.16-beta`, `0.2.15-beta`, `0.2.14-alpha` |
-| `26.2` (`~26.2`) | `voxy-lod-sync-0.4.1+mc26.2.jar` | `mc26.2` | `25+` | `0.18.4+` / `0.161.2+` | `0.2.19-beta` *(rec., Sodium `0.9.2`)*, `0.2.18-beta`, `0.2.17-beta`, `0.2.17-alpha` |
-| `26.3` (`~26.3`) | `voxy-lod-sync-0.4.1+mc26.3.jar` | `mc26.3` | `25+` | `0.19.3+` / `0.170.0+` | `0.2.21-beta` *(rec., Sodium `0.9.4`)*, `0.2.20-beta` *(Sodium `0.9.2`)* |
+| `1.21.9` – `1.21.10` | `voxystream-0.4.1+mc1.21.10.jar` | `mc1.21.10` | `21+` | `0.18.4+` / `0.134.1+` | `0.2.9-alpha` *(rec., Sodium `0.7.3`)*, `0.2.6-alpha`, `0.2.5-alpha` |
+| `1.21.11` | `voxystream-0.4.1+mc1.21.11.jar` | `mc1.21.11` | `21+` | `0.18.4+` / `0.141.7+` | `0.2.16-beta` *(rec., Sodium `0.8.11`)*, `0.2.15-beta`, `0.2.13-alpha`, `0.2.12-alpha`, `0.2.11-alpha` |
+| `26.1` – `26.1.2` (`~26.1`) | `voxystream-0.4.1.jar` | `main` | `25+` | `0.18.4+` / `0.144.0+` | `0.2.18-beta` *(rec.)*, `0.2.16-beta`, `0.2.15-beta`, `0.2.14-alpha` |
+| `26.2` (`~26.2`) | `voxystream-0.4.1+mc26.2.jar` | `mc26.2` | `25+` | `0.18.4+` / `0.161.2+` | `0.2.19-beta` *(rec., Sodium `0.9.2`)*, `0.2.18-beta`, `0.2.17-beta`, `0.2.17-alpha` |
+| `26.3` (`~26.3`) | `voxystream-0.4.1+mc26.3.jar` | `mc26.3` | `25+` | `0.19.3+` / `0.170.0+` | `0.2.21-beta` *(rec., Sodium `0.9.4`)*, `0.2.20-beta` *(Sodium `0.9.2`)* |
 
-> **Notes**: Mod ID is `lodsync`. On `26.1` / `26.1.1`, Voxy supports `0.2.14-alpha` and `0.2.15-beta`; on `26.1.2`, all four builds are supported. `26.4` is pending an official Voxy release.
+> **Notes**: Mod ID is `voxystream`. On `26.1` / `26.1.1`, Voxy supports `0.2.14-alpha` and `0.2.15-beta`; on `26.1.2`, all four builds are supported. `26.4` is pending an official Voxy release.
 
 ---
 
 ## Quick Start
 
-1. Drop `voxy-lod-sync-0.4.1.jar` into `mods/` on your dedicated server and on any client running Voxy.
-2. Start the server once to generate `config/lodsync.json`, then check storage health:
+1. Drop `voxystream-0.4.1.jar` into `mods/` on your dedicated server and on any client running Voxy.
+2. Start the server once to generate `config/voxystream.json`, then check storage health:
    ```text
    /voxylod persist info
    ```
@@ -155,7 +155,7 @@ Example on a tight uplink:
 /voxylod players
 ```
 
-Clients cap their own local disk cache via `clientCacheMaxBytes` in their local `config/lodsync.json` (default `512 MiB`, shared across servers/dimensions; set `0` to disable disk caching).
+Clients cap their own local disk cache via `clientCacheMaxBytes` in their local `config/voxystream.json` (default `512 MiB`, shared across servers/dimensions; set `0` to disable disk caching).
 
 ---
 
@@ -175,7 +175,7 @@ Clients cap their own local disk cache via `clientCacheMaxBytes` in their local 
    ```bash
    ./gradlew check jar
    ```
-4. Output JAR: `build/libs/voxy-lod-sync-0.4.1.jar`.
+4. Output JAR: `build/libs/voxystream-0.4.1.jar`.
 
 ---
 

@@ -120,7 +120,7 @@ public final class ReleaseBench {
     }
     public static void main(String[] args) throws Exception {
         var dir=Files.createTempDirectory("lod-m8-");
-        var path=dir.resolve("lodsync.json");
+        var path=dir.resolve("voxystream.json");
         SyncConfig.init(path);
         try (var bg=new Background(SyncConfig.get())) {
             var small=trace(256);

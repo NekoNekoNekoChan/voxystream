@@ -23,8 +23,8 @@ public record Packet(Kind kind, long session, long challenge, String dimension, 
         public int size() { return 32 + 16*children.size() + (wire == null ? 0 : wire.length); }
     }
 
-    public static final Type<Packet> UP = new Type<>(Identifier.fromNamespaceAndPath("lodsync","up_v2"));
-    public static final Type<Packet> DOWN = new Type<>(Identifier.fromNamespaceAndPath("lodsync","down_v2"));
+    public static final Type<Packet> UP = new Type<>(Identifier.fromNamespaceAndPath("voxystream","up_v2"));
+    public static final Type<Packet> DOWN = new Type<>(Identifier.fromNamespaceAndPath("voxystream","down_v2"));
     public static final int BATCH = 64;
     public static Packet batch(Kind kind, long session, List<Entry> entries) {
         return new Packet(kind, session, 0, "", 0, entries);

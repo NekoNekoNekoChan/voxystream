@@ -22,7 +22,7 @@ final class ZstdEncoder {
                 // No library or native access denied. Keep the portable server usable.
             }
         }
-        System.getLogger("lodsync").log(System.Logger.Level.INFO,"Using portable Zstd (fixed Airlift level)");
+        System.getLogger("voxystream").log(System.Logger.Level.INFO,"Using portable Zstd (fixed Airlift level)");
         return null;
     }
 

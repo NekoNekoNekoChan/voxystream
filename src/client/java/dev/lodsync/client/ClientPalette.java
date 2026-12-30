@@ -51,7 +51,7 @@ final class ClientPalette {
             state=parse(name.substring(0,sep));
             biome=Identifier.parse(name.substring(sep+1));
         } catch (RuntimeException invalid) {
-            if (++fallbacks==1) org.slf4j.LoggerFactory.getLogger("lodsync")
+            if (++fallbacks==1) org.slf4j.LoggerFactory.getLogger("voxystream")
                     .warn("LOD unknown state, using stone for {}",name,invalid);
             state=Blocks.STONE.defaultBlockState();
             biome=Biomes.PLAINS.identifier();

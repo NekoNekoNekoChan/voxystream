@@ -18,7 +18,7 @@ final class BlobCache {
     private final long limit;
 
     BlobCache(String address,String dimension) {
-        this(FabricLoader.getInstance().getGameDir().resolve("voxy-lod-sync/cache/v2"),
+        this(FabricLoader.getInstance().getGameDir().resolve("voxystream/cache/v2"),
                 address,dimension,SyncConfig.get().clientCacheMaxBytes,LOCAL);
     }
     BlobCache(Path root,String address,String dimension,long limit,Budget budget) {
@@ -89,7 +89,7 @@ final class BlobCache {
                 } finally { Files.deleteIfExists(temp); }
             } catch (IOException | RuntimeException problem) {
                 disabled=true;
-                System.getLogger("lodsync").log(System.Logger.Level.WARNING,"Disk cache unavailable, disabling writes",problem);
+                System.getLogger("voxystream").log(System.Logger.Level.WARNING,"Disk cache unavailable, disabling writes",problem);
             }
         }
     }

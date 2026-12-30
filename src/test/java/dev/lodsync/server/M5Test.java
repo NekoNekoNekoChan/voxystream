@@ -165,8 +165,8 @@ public class M5Test {
         c.normalizeVisualPalette=true;
         assertEquals("full-visual",LodStore.sampling(c));
         assertThrows(IOException.class,()->new LodStore(path,c,dims));
-        assertEquals("lodsync:up_v2",Packet.UP.id().toString());
-        assertEquals("lodsync:down_v2",Packet.DOWN.id().toString());
+        assertEquals("voxystream:up_v2",Packet.UP.id().toString());
+        assertEquals("voxystream:down_v2",Packet.DOWN.id().toString());
     }
 
     @Test public void wideRadiusAndWholeGroupsUnderPressure() {

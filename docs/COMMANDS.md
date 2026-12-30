@@ -37,7 +37,7 @@ Radius accepts raw blocks (`4096`), chunks (`256c`), or regions (`8r`, where `1r
 
 ### Live Configuration
 
-Changes are validated, atomically written to `config/lodsync.json`, and either applied immediately (**Hot**) or flagged as **Restart**.
+Changes are validated, atomically written to `config/voxystream.json`, and either applied immediately (**Hot**) or flagged as **Restart**.
 
 | Command | Description |
 | --- | --- |
@@ -45,7 +45,7 @@ Changes are validated, atomically written to `config/lodsync.json`, and either a
 | `/voxylod config get <key>` | Show saved value, active value, default, valid range, and reload mode. |
 | `/voxylod config set <key> <value>` | Update and persist an option. |
 | `/voxylod config reset <key>` | Reset an option back to its default. |
-| `/voxylod config reload` | Reload `config/lodsync.json` from disk and apply hot changes. |
+| `/voxylod config reload` | Reload `config/voxystream.json` from disk and apply hot changes. |
 
 ### Client Diagnostics
 
@@ -56,7 +56,7 @@ Changes are validated, atomically written to `config/lodsync.json`, and either a
 
 ---
 
-## Configuration Reference (`config/lodsync.json`)
+## Configuration Reference (`config/voxystream.json`)
 
 ### Bandwidth & Streaming
 

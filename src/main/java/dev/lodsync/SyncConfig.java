@@ -45,11 +45,11 @@ public final class SyncConfig {
     void bind(ConfigManager owner) { this.owner=owner; }
 
     public static void init() {
-        init(FabricLoader.getInstance().getConfigDir().resolve("lodsync.json"));
+        init(FabricLoader.getInstance().getConfigDir().resolve("voxystream.json"));
     }
     public static void init(Path path) {
         manager=new ConfigManager(path,load(path));
-        LoggerFactory.getLogger("lodsync").info("LOD config {}",new Gson().toJson(get()));
+        LoggerFactory.getLogger("voxystream").info("LOD config {}",new Gson().toJson(get()));
     }
 
     static SyncConfig load(Path path) {
@@ -57,7 +57,7 @@ public final class SyncConfig {
             if (Files.notExists(path)) save(path,new SyncConfig());
             return read(path,false);
         } catch (IOException | RuntimeException e) {
-            LoggerFactory.getLogger("lodsync").warn("Cannot load {}, using defaults",path,e);
+            LoggerFactory.getLogger("voxystream").warn("Cannot load {}, using defaults",path,e);
             return new SyncConfig();
         }
     }
@@ -77,7 +77,7 @@ public final class SyncConfig {
             } catch (IllegalArgumentException invalid) {
                 if (strict) throw invalid;
                 // A typo in an unrelated option must not reset valid resource ceilings.
-                LoggerFactory.getLogger("lodsync").warn("Ignoring invalid startup value for {}",option.name());
+                LoggerFactory.getLogger("voxystream").warn("Ignoring invalid startup value for {}",option.name());
             }
         }
         if (!strict) c.prewarmOnlineChunksPerSec=Math.min(c.prewarmOnlineChunksPerSec,c.prewarmIdleChunksPerSec);
@@ -88,7 +88,7 @@ public final class SyncConfig {
     static void save(Path path,SyncConfig c) throws IOException {
         Path dir=path.toAbsolutePath().getParent();
         Files.createDirectories(dir);
-        Path tmp=Files.createTempFile(dir,".lodsync-",".tmp");
+        Path tmp=Files.createTempFile(dir,".voxystream-",".tmp");
         try {
             Files.writeString(tmp,JSON.toJson(c)+"\n");
             Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);

@@ -26,7 +26,7 @@ public class M7CommandsTest {
     @BeforeClass public static void bootstrap() { if (M3Test.context==null) M3Test.setup(); }
     @Before public void setup() throws Exception {
         root=temp.getRoot().toPath();
-        path=root.resolve("config/lodsync.json");
+        path=root.resolve("config/voxystream.json");
         SyncConfig.init(path);
         manager=SyncConfig.manager();
         manager.set("minFreeDiskBytes","0");

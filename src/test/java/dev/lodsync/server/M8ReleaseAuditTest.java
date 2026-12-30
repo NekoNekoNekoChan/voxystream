@@ -20,7 +20,7 @@ public class M8ReleaseAuditTest {
     private final SectionKey root=new SectionKey(4,0,0,0);
     private long start;
     @Before public void setup() throws Exception {
-        SyncConfig.init(tmp.newFolder().toPath().resolve("lodsync.json"));
+        SyncConfig.init(tmp.newFolder().toPath().resolve("voxystream.json"));
         bg=OffthreadBench.workers(1);
         set("globalBurstBytes",131072);
         set("burstBytes",131072);

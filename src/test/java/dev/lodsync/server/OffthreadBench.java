@@ -104,7 +104,7 @@ public final class OffthreadBench {
                 var palette=new ListTag();
                 for (String block:List.of("stone","dirt","grass_block","air","water","granite","sand","oak_leaves")) {
                     var value=new CompoundTag();
-                    value.putString("Name","minecraft:"+block);
+                    value.putString("id","minecraft:"+block);
                     palette.add(value);
                 }
                 states.put("palette",palette);

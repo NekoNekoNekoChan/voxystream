@@ -378,7 +378,7 @@ public class M7CommandsTest {
             public boolean shouldInformAdmins() { return false; }
             public void sendSystemMessage(Component msg) { log.add(msg.getString()); }
         };
-        var op=new CommandSourceStack(source,Vec3.ZERO,Vec2.ZERO,null,PermissionSet.ALL_PERMISSIONS,"console",Component.empty(),null,null);
+        var op=new CommandSourceStack(source,Vec3.ZERO,Vec2.ZERO,null,PermissionSet.ALL_PERMISSIONS,Component.literal("console"),null);
         var rootNode=dispatcher.getRoot().getChild("voxylod");
         assertTrue(rootNode.canUse(op));
         assertFalse(rootNode.canUse(op.withPermission(PermissionSet.NO_PERMISSIONS)));

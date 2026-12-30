@@ -40,7 +40,7 @@ public class M3Test {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         var biomes=new MappedRegistry<Biome>(Registries.BIOME,Lifecycle.stable());
-        var lookup=VanillaRegistries.createLookup().lookupOrThrow(Registries.BIOME);
+        var lookup=VanillaRegistries.createWorldLookup().lookupOrThrow(Registries.BIOME);
         for (var key:List.of(Biomes.PLAINS,Biomes.DESERT))
             biomes.register(key,lookup.getOrThrow(key).value(),RegistrationInfo.BUILT_IN);
         var registry=new RegistryAccess.ImmutableRegistryAccess(List.of(biomes.freeze()));
@@ -192,7 +192,7 @@ public class M3Test {
         section.putByte("Y",(byte)0);
         var states=new CompoundTag();
         var stone=new CompoundTag();
-        stone.putString("Name","minecraft:stone");
+        stone.putString("id","minecraft:stone");
         var palette=new ListTag();
         palette.add(stone);
         states.put("palette",palette);
@@ -344,7 +344,7 @@ public class M3Test {
         var tag=nbt(3,0,"minecraft:full");
         // Use a biome-tinted material. M5 intentionally coalesces stone across biomes.
         tag.getListOrEmpty("sections").getCompound(0).orElseThrow().getCompound("block_states").orElseThrow()
-                .getListOrEmpty("palette").getCompound(0).orElseThrow().putString("Name","minecraft:grass_block");
+                .getListOrEmpty("palette").getCompound(0).orElseThrow().putString("id","minecraft:grass_block");
         var baseline=context.parse(tag);
         var biomes=new CompoundTag();
         var ids=new ListTag();

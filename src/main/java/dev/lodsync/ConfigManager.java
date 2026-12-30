@@ -172,7 +172,7 @@ public final class ConfigManager {
             new Option("cullFarInterior",true,0,0,"Simplify buried material"),
             new Option("simplifyFarLight",true,0,0,"Simplify interior lighting"),
             new Option("cullInteriorAllLevels",true,0,0,"Include L1 in network projection"),
-            new Option("zstdLevel",true,1,9,"Compression level for new encodings"),
+            new Option("zstdLevel",true,1,9,"Requested compression level (fixed with the Java 21 Airlift backend)"),
             new Option("persistRootViews",true,0,0,"Cache projected L4 frames on disk"),
             new Option("maxStoreBytes",true,0,1L<<40,"Store size ceiling in bytes"),
             new Option("minFreeDiskBytes",true,0,Long.MAX_VALUE,"Minimum free bytes after commit"),

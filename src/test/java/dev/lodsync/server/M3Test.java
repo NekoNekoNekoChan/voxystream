@@ -30,9 +30,6 @@ import static org.junit.Assert.*;
 public class M3Test {
     @Rule public TemporaryFolder temp=new TemporaryFolder();
     static Anvil.Context context;
-    private static int dataVersion() {
-        return SharedConstants.getCurrentVersion().dataVersion().version();
-    }
     static final String ID="minecraft:overworld";
     private final SyncConfig config=new SyncConfig();
     private Path root,path;
@@ -135,7 +132,7 @@ public class M3Test {
     }
 
     @Test public void liveFenceSurvivesRestart() throws Exception {
-        long key=ChunkPos.pack(1,2);
+        long key=ChunkPos.asLong(1,2);
         var stale=Map.of(key,List.of(tile(1,2,Blocks.SAND,0)));
         try (var db=open()) {
             var cache=new DimensionCache();
@@ -184,7 +181,7 @@ public class M3Test {
 
     static CompoundTag nbt(int x,int z,String status) {
         var tag=new CompoundTag();
-        tag.putInt("DataVersion",dataVersion());
+        tag.putInt("DataVersion",SharedConstants.getCurrentVersion().dataVersion().version());
         tag.putInt("xPos",x);
         tag.putInt("zPos",z);
         tag.putString("Status",status);
@@ -220,6 +217,24 @@ public class M3Test {
         return out.toByteArray();
     }
 
+    @Test public void openRegionMayOmitOnlyTrailingPadding() throws Exception {
+        var tag=nbt(0,0,"minecraft:full");
+        var path=region(0,0,2,false,tag);
+        byte[] padded=Files.readAllBytes(path);
+        int end=8192+4+ByteBuffer.wrap(padded).getInt(8192);
+        assertTrue(end<padded.length);
+        Files.write(path,Arrays.copyOf(padded,end));
+        try (var disk=new Anvil(root,0,0)) {
+            assertEquals(tag,disk.read(0,0));
+        }
+        for (int limit:new int[]{end-1,8192+4,8192+2}) {
+            Files.write(path,Arrays.copyOf(padded,limit));
+            try (var disk=new Anvil(root,0,0)) {
+                assertThrows(EOFException.class,()->disk.read(0,0));
+            }
+        }
+    }
+
     @Test public void diskAndLiveHashesAllCompressions() throws Exception {
         for (int id=1;id<=4;id++) {
             int x=id%2==0?-33:33,z=id%2==0?-1:67;
@@ -250,23 +265,6 @@ public class M3Test {
         }
     }
 
-    @Test public void openRegionMayOmitLastSectorPaddingButNotPayload() throws Exception {
-        var path=region(0,0,2,false,nbt(0,0,"minecraft:full"));
-        var bytes=Files.readAllBytes(path);
-        int end=8192+4+ByteBuffer.wrap(bytes).getInt(8192);
-        assertTrue(end<bytes.length);
-        Files.write(path,Arrays.copyOf(bytes,end));
-        try (var file=new Anvil(root,0,0)) {
-            assertEquals(2,context.parse(file.read(0,0)).size());
-        }
-        for (int size:new int[]{end-1,8196,8192}) {
-            Files.write(path,Arrays.copyOf(bytes,size));
-            try (var file=new Anvil(root,0,0)) {
-                assertThrows(IOException.class,()->file.read(0,0));
-            }
-        }
-    }
-
     @Test public void rejectInvalidAndNonFull() throws Exception {
         var tag=nbt(-1,0,"minecraft:structure_starts");
         var path=region(-1,0,2,false,tag);
@@ -275,7 +273,7 @@ public class M3Test {
             assertNull(file.read(-2,0));
         }
         tag.putString("Status","minecraft:full");
-        tag.putInt("DataVersion",dataVersion()-1);
+        tag.putInt("DataVersion",SharedConstants.getCurrentVersion().dataVersion().version()-1);
         assertEquals(Anvil.Status.OLD_VERSION,Anvil.status(tag));
         region(-1,0,2,false,nbt(0,0,"full"));
         try (var file=new Anvil(root,-1,0)) { assertThrows(IOException.class,()->file.read(-1,0)); }
@@ -311,7 +309,7 @@ public class M3Test {
     }
 
     @Test public void highTerrainRemovalAndLightOnlyChange() throws Exception {
-        long key=ChunkPos.pack(0,0);
+        long key=ChunkPos.asLong(0,0);
         var top=tile(0,0,Blocks.WATER,9);
         var high=new Pyramid.Snapshot(SectionPos.of(0,3,0),top.blocks(),top.block(),top.sky());
         try (var db=open()) {
@@ -390,7 +388,7 @@ public class M3Test {
         try (var file=new Anvil(root,0,0)) { assertThrows(IOException.class,()->file.read(0,0)); }
         tag.getListOrEmpty("sections").getCompound(0).orElseThrow().putByteArray("SkyLight",new byte[2047]);
         assertThrows(IOException.class,()->context.parse(tag));
-        tag.putInt("DataVersion",dataVersion()+1);
+        tag.putInt("DataVersion",SharedConstants.getCurrentVersion().dataVersion().version()+1);
         assertEquals(Anvil.Status.FUTURE_VERSION,Anvil.status(tag));
     }
 
@@ -519,8 +517,8 @@ public class M3Test {
                 });
             });
             cache.attach(db,ID,context);
-            cache.apply(Map.of(ChunkPos.pack(9,0),live),true);
-            cache.loaded.add(ChunkPos.pack(8,0));
+            cache.apply(Map.of(ChunkPos.asLong(9,0),live),true);
+            cache.loaded.add(ChunkPos.asLong(8,0));
             long start=System.nanoTime();
             try (var warm=new Prewarm(root,context,cache,db,writer,config)) {
                 warm.start(Prewarm.Scope.configured(config));
@@ -539,7 +537,7 @@ public class M3Test {
             var mask=latest.resume(t.checkpoint(0));
             assertEquals(1023,mask.cardinality());
             assertFalse(mask.get(8));
-            assertTrue(t.live(ChunkPos.pack(9,0)));
+            assertTrue(t.live(ChunkPos.asLong(9,0)));
             var all=new ArrayList<>(live);
             for (int x:new int[]{0,1,2,3,5,6,7}) all.addAll(context.parse(region.read(x,0)));
             var expected=new Pyramid().apply(all).changed();
@@ -718,8 +716,8 @@ public class M3Test {
         try (var db=open(); var writer=Executors.newSingleThreadExecutor()) {
             var cache=new DimensionCache();
             cache.attach(db,ID,context);
-            cache.loaded.add(ChunkPos.pack(0,0));
-            cache.apply(Map.of(ChunkPos.pack(-32,0),List.of(tile(-32,0,Blocks.WATER,5))),true);
+            cache.loaded.add(ChunkPos.asLong(0,0));
+            cache.apply(Map.of(ChunkPos.asLong(-32,0),List.of(tile(-32,0,Blocks.WATER,5))),true);
             db.flush();
             var done=root.resolve("r.1.0.mca");
             var r=new Prewarm.Region(1,0,Files.getLastModifiedTime(done).toMillis(),Files.size(done),0);
@@ -735,7 +733,7 @@ public class M3Test {
                 assertTrue(job.status().contains("skippedLive=2 bad=0"));
                 assertTrue(job.status().contains("cap=3"));
                 assertFalse(BitSet.valueOf(ByteBuffer.wrap(cache.table.checkpoint(0L),16,128)).get(0));
-                assertNull(cache.table.checkpoint(ChunkPos.pack(2,0)));
+                assertNull(cache.table.checkpoint(ChunkPos.asLong(2,0)));
             }
         }
     }

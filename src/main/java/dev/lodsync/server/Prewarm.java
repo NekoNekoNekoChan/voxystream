@@ -64,7 +64,7 @@ final class Prewarm implements AutoCloseable {
         }
     }
     record Region(int x,int z,long time,long size,long distance) {
-        long key() { return ChunkPos.pack(x,z); }
+        long key() { return ChunkPos.asLong(x,z); }
         byte[] checkpoint(BitSet mask) {
             return ByteBuffer.allocate(144).putLong(time).putLong(size).put(mask.toByteArray()).array();
         }
@@ -76,7 +76,7 @@ final class Prewarm implements AutoCloseable {
     }
     private record Parsed(int slot,long key,Anvil.Status status,boolean structure,List<Pyramid.Snapshot> column,Exception failure) {}
     private static Parsed parse(Anvil file,Anvil.Context context,int slot,int x,int z) {
-        long key=ChunkPos.pack(x,z);
+        long key=ChunkPos.asLong(x,z);
         try {
             var tag=file.read(x,z);
             var status=Anvil.status(tag);
@@ -452,7 +452,7 @@ final class Prewarm implements AutoCloseable {
                             int cx=cur.x*32+(slot&31),cz=cur.z*32+(slot>>5);
                             if (committedMask.get(slot) || !scope.contains(cx,cz)) continue;
                             if (!file.present(slot)) { batchSlots.set(slot); continue; }
-                            long key=ChunkPos.pack(cx,cz);
+                            long key=ChunkPos.asLong(cx,cz);
                             if (cache.loaded.contains(key)) { live++; continue; }
                             if (writer.submit(()->cache.table.live(key)).get()) {
                                 live++;
@@ -472,7 +472,7 @@ final class Prewarm implements AutoCloseable {
                     for (var read:reads) {
                         var parsed=read.resultNow();
                         if (parsed.failure!=null) {
-                            error(ChunkPos.unpack(parsed.key).toString(),parsed.failure);
+                            error(new ChunkPos(parsed.key).toString(),parsed.failure);
                             continue;
                         }
                         switch (parsed.status) {
@@ -491,8 +491,8 @@ final class Prewarm implements AutoCloseable {
                         if (!attr.isRegularFile() || attr.size()!=cur.size || attr.lastModifiedTime().toMillis()!=cur.time)
                             throw new RegionChanged();
                         int removed=cache.apply(columns,false,key->{
-                            var pos=ChunkPos.unpack(key);
-                            batchSlots.clear((pos.x()&31)+32*(pos.z()&31));
+                            var pos=new ChunkPos(key);
+                            batchSlots.clear((pos.x&31)+32*(pos.z&31));
                         });
                         live+=removed;
                         full+=columns.size()-removed;

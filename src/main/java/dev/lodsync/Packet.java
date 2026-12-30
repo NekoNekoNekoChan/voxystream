@@ -30,8 +30,8 @@ public record Packet(Kind kind, long session, long challenge, String dimension, 
         return new Packet(kind, session, 0, "", 0, entries);
     }
     public static void register() {
-        PayloadTypeRegistry.serverboundPlay().register(UP, codec(true));
-        PayloadTypeRegistry.clientboundPlay().register(DOWN, codec(false));
+        PayloadTypeRegistry.playC2S().register(UP, codec(true));
+        PayloadTypeRegistry.playS2C().register(DOWN, codec(false));
     }
     @Override public Type<Packet> type() { return kind == Kind.HELLO || kind == Kind.REQUEST ? UP : DOWN; }
 

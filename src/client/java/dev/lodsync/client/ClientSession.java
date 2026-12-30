@@ -94,7 +94,7 @@ public final class ClientSession {
         ClientPlayNetworking.registerGlobalReceiver(Packet.DOWN,(p,ctx)->{
             if (current!=null && current.level==ctx.client().level) current.receive(p);
         });
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((mc,level)->reset());
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((mc,level)->reset());
         ClientPlayConnectionEvents.DISCONNECT.register((listener,mc)->reset());
         ClientChunkEvents.CHUNK_UNLOAD.register((level,chunk)->{
             if (current!=null && current.level==level) current.overlay.unload(chunk.getPos());
@@ -108,14 +108,14 @@ public final class ClientSession {
             if (current!=null) current.tick(mc);
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher,registry)->
-                dispatcher.register(ClientCommands.literal("voxylodclient")
-                        .then(ClientCommands.literal("diag").executes(ctx->command(ctx.getSource(),false)))
-                        .then(ClientCommands.literal("treecheck").executes(ctx->{
+                dispatcher.register(ClientCommandManager.literal("voxylodclient")
+                        .then(ClientCommandManager.literal("diag").executes(ctx->command(ctx.getSource(),false)))
+                        .then(ClientCommandManager.literal("treecheck").executes(ctx->{
                             TreeProbe.verify();
                             ctx.getSource().sendFeedback(Component.literal("CPU tree integrity OK (3 scenarios)"));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("fixture").executes(ctx->command(ctx.getSource(),true)))));
+                        .then(ClientCommandManager.literal("fixture").executes(ctx->command(ctx.getSource(),true)))));
     }
 
     private static int command(FabricClientCommandSource source,boolean fixture) {

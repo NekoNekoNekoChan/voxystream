@@ -146,15 +146,15 @@ public final class SyncMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(SyncMod::start);
         ServerLifecycleEvents.SERVER_STOPPING.register(SyncMod::stop);
         ServerLifecycleEvents.SERVER_STOPPED.register(SyncMod::stop);
-        ServerLevelEvents.UNLOAD.register((server,level)->worlds.remove(level));
-        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{
+        ServerWorldEvents.UNLOAD.register((server,level)->worlds.remove(level));
+        ServerChunkEvents.CHUNK_LOAD.register((level,chunk)->{
             if (stopping) return;
             var cache=cache(level);
-            cache.loaded.add(chunk.getPos().pack());
+            cache.loaded.add(chunk.getPos().toLong());
             cache.mark(chunk.getPos());
         });
         ServerChunkEvents.CHUNK_UNLOAD.register((level,chunk)->{
-            if (!stopping) cache(level).loaded.remove(chunk.getPos().pack());
+            if (!stopping) cache(level).loaded.remove(chunk.getPos().toLong());
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->server.execute(()->{
             hellos.remove(handler.player);
@@ -197,7 +197,7 @@ public final class SyncMod implements ModInitializer {
             worlds.forEach((level,cache)->cache.tick(level,executor,clients.values().stream().anyMatch(s->s.level==level)));
             mspt=server.getCurrentSmoothedTickTime();
             boolean slow=!Double.isFinite(mspt) || mspt>40;
-            clients.forEach((player,sub)->sub.prepare(player.chunkPosition().x(),player.chunkPosition().z(),
+            clients.forEach((player,sub)->sub.prepare(player.chunkPosition().x,player.chunkPosition().z,
                     player.getYRot(),server.getTickCount(),cache(sub.level),slow));
             outbound.tick(List.copyOf(clients.values()),now);
             if (prewarm!=null) {

@@ -8,10 +8,11 @@ import static org.junit.Assert.*;
 
 public class OptionalVoxyTest {
     private static final Map<String,String> RELEASES = Map.of(
-            "0.2.14-alpha", "41dd201d3d676ce697ada40f5a3c13b25845d32b",
-            "0.2.15-beta", "76169a0057f2ac4eec73e59d4f8cc4342068fb2a",
-            "0.2.16-beta", "c9f50587bebe5dc7260aba9f915b5456f0907411",
-            "0.2.18-beta", "4643445ea36efe4069a8839037ce40f435d88766");
+            "0.2.17-alpha", "91c96528bc458be0646ddda2564aa90baaf639e2",
+            "0.2.17-beta", "72fb44a1faff2b82a78a24ed0075fbc0fbd99e22",
+            "0.2.18-beta", "b164a6d98c378ebb6bbb3e538770d76d527c001f",
+            "0.2.19-beta", "02dfb1b7a91cddd02891a057cdd38478ea195c26"
+    );
 
     private static CustomValue value(String text) {
         return (CustomValue) Proxy.newProxyInstance(CustomValue.class.getClassLoader(),
@@ -28,8 +29,8 @@ public class OptionalVoxyTest {
     }
 
     @Test public void rejectsUnknownVersionsEvenWithKnownCommit() {
-        var commit = value(RELEASES.get("0.2.18-beta"));
-        for (String version : new String[]{null, "", "0.2.17-beta", "0.2.19-beta", "0.2.18-beta+local"})
+        var commit = value(RELEASES.values().iterator().next());
+        for (String version : new String[]{null, "", "0.2.16-beta", "0.2.22-beta", "0.2.18-beta+local"})
             assertFalse(OptionalVoxy.supported(version, commit));
     }
 

@@ -31,9 +31,9 @@
     }
   ],
   "depends": {
-    "minecraft": "~26.1",
+    "minecraft": "~26.2",
     "fabricloader": ">=0.18.4",
-    "fabric-api": ">=0.144.0",
+    "fabric-api": ">=0.161.2",
     "java": ">=25"
   }
 }

@@ -73,14 +73,14 @@ final class DimensionCache {
         groups.clear();
         dirtySince.clear();
         pending=0;
-        if (enabled) for (long key:loaded) mark(ChunkPos.unpack(key));
+        if (enabled) for (long key:loaded) mark(new ChunkPos(key));
     }
     void mark(ChunkPos pos) {
         if (!SyncConfig.get().liveCaptureEnabled) return;
-        var group=new ChunkPos(pos.x()>>2,pos.z()>>2);
+        var group=new ChunkPos(pos.x>>2,pos.z>>2);
         if (groups.computeIfAbsent(group,k->new LinkedHashSet<>()).add(pos)) {
             pending++;
-            dirtySince.put(pos.pack(),System.nanoTime());
+            dirtySince.put(pos.toLong(),System.nanoTime());
         }
         if (pending>8192) pollColumn();
     }
@@ -89,7 +89,7 @@ final class DimensionCache {
         var first=groups.firstEntry().getValue();
         var pos=first.removeFirst();
         pending--;
-        var start=dirtySince.remove(pos.pack());
+        var start=dirtySince.remove(pos.toLong());
         if (start!=null) batchStart=Math.min(batchStart,start);
         if (first.isEmpty()) groups.pollFirstEntry();
         return pos;
@@ -121,7 +121,7 @@ final class DimensionCache {
             // Explicitly clear former high terrain, independently of neighboring columns.
             int last=table.previousTop(key);
             for (int y=top+1;y<=last;y++) {
-                snapshots.add(new Pyramid.Snapshot(SectionPos.of(ChunkPos.unpack(key),y),
+                snapshots.add(new Pyramid.Snapshot(SectionPos.of(new ChunkPos(key),y),
                         new LevelChunkSection(context.factory()),null,context.hasSky()?new DataLayer(15):null));
             }
             tops.put(key,top);
@@ -159,12 +159,12 @@ final class DimensionCache {
                     errors+=result.errors();
                 }
                 // The disk guard may have closed after the server detached the columns.
-                for (long key:deferred) if (loaded.contains(key)) mark(ChunkPos.unpack(key));
+                for (long key:deferred) if (loaded.contains(key)) mark(new ChunkPos(key));
                 deferred=List.of();
                 latency[samples++ & 1023]=(System.nanoTime()-batchStart)/1_000_000;
             } catch (CompletionException e) {
                 errors++;
-                SyncMod.LOG.warn("LOD snapshot failed dimension={}",level.dimension().identifier(),e);
+                SyncMod.LOG.warn("LOD snapshot failed dimension={}",level.dimension().location(),e);
             }
             running=null;
         }
@@ -175,7 +175,7 @@ final class DimensionCache {
         batchStart=System.nanoTime();
         for (int i=0;i<cfg.chunkSamplesPerTick && pending>0;i++) {
             var pos=pollColumn();
-            var chunk=level.getChunkSource().getChunkNow(pos.x(),pos.z());
+            var chunk=level.getChunkSource().getChunkNow(pos.x,pos.z);
             if (chunk==null) continue;
             int min=chunk.getMinSectionY();
             var sections=chunk.getSections();
@@ -186,14 +186,14 @@ final class DimensionCache {
                 // The optional in-memory backend has no column_source table.
                 for (int j=column.size();j<sections.length;j++) {
                     int y=min+j;
-                    if (y< -256 || y>255 || !published.containsKey(SectionKey.at(1,pos.x()*16,y*16,pos.z()*16))) continue;
+                    if (y< -256 || y>255 || !published.containsKey(SectionKey.at(1,pos.x*16,y*16,pos.z*16))) continue;
                     var p=SectionPos.of(pos,y);
                     var layer=sky?light(level,LightLayer.SKY,p):null;
                     column.add(new Pyramid.Snapshot(p,sections[j].copy(),light(level,LightLayer.BLOCK,p),
                             layer==null && sky?new DataLayer(15):layer));
                 }
             }
-            columns.put(pos.pack(),column);
+            columns.put(pos.toLong(),column);
         }
         if (!columns.isEmpty() || refresh) running=CompletableFuture.supplyAsync(()->{
             if (table==null) {

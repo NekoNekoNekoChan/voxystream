@@ -6,7 +6,6 @@ import dev.lodsync.*;
 import dev.lodsync.core.*;
 import net.minecraft.commands.*;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.phys.*;
 import org.junit.*;
 import org.junit.rules.TemporaryFolder;
@@ -378,10 +377,10 @@ public class M7CommandsTest {
             public boolean shouldInformAdmins() { return false; }
             public void sendSystemMessage(Component msg) { log.add(msg.getString()); }
         };
-        var op=new CommandSourceStack(source,Vec3.ZERO,Vec2.ZERO,null,PermissionSet.ALL_PERMISSIONS,"console",Component.empty(),null,null);
+        var op=new CommandSourceStack(source,Vec3.ZERO,Vec2.ZERO,null,2,"console",Component.empty(),null,null);
         var rootNode=dispatcher.getRoot().getChild("voxylod");
         assertTrue(rootNode.canUse(op));
-        assertFalse(rootNode.canUse(op.withPermission(PermissionSet.NO_PERMISSIONS)));
+        assertFalse(rootNode.canUse(op.withPermission(1)));
         for (var cmd:List.of("status raw","prewarm start 0 -8 8192","prewarm start","pause","continue","resume","cancel","silent","quiet 0","world mod:custom","prewarm status","prewarm pause","prewarm resume","prewarm cancel","progress","selection","spawn","start","persist flush","persist info"))
             assertNotNull(cmd,dispatcher.parse("voxylod "+cmd,op).getContext().getCommand());
         for (var cmd:List.of("help","center -80 4096","shape circle","radius 256c","config list prewarm",

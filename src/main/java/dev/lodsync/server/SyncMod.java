@@ -40,7 +40,7 @@ public final class SyncMod implements ModInitializer {
         sub.close();
         offlineBytes+=sub.sent;
         LOG.info("LOD end player={} dimension={} reason={} bytes={} compressedBytes={} bodies={} prewarmBodies={}",
-                player.getName().getString(),sub.level.dimension().identifier(),reason,sub.sent,sub.compressed,sub.bodiesSent,sub.prewarmSent);
+                player.getName().getString(),sub.level.dimension().location(),reason,sub.sent,sub.compressed,sub.bodiesSent,sub.prewarmSent);
     }
 
     private static void start(MinecraftServer server) {
@@ -54,7 +54,7 @@ public final class SyncMod implements ModInitializer {
         var root=server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
         var dims=new ArrayList<LodStore.Dimension>();
         for (var level:server.getAllLevels())
-            dims.add(new LodStore.Dimension(level.dimension().identifier().toString(),level.getMinY(),level.getHeight()));
+            dims.add(new LodStore.Dimension(level.dimension().location().toString(),level.getMinY(),level.getHeight()));
         if (c.persistenceEnabled) {
             try {
                 store=new LodStore(root.resolve("voxystream").resolve(LodStore.fileName(c)),c,dims);
@@ -62,7 +62,7 @@ public final class SyncMod implements ModInitializer {
         }
         var targets=new HashMap<String,Prewarm.Target>();
         for (var level:server.getAllLevels()) {
-            var id=level.dimension().identifier().toString();
+            var id=level.dimension().location().toString();
             var cache=cache(level);
             var context=new Anvil.Context(LevelHeightAccessor.create(level.getMinY(),level.getHeight()),
                     PalettedContainerFactory.create(level.registryAccess()),level.dimensionType().hasSkyLight());
@@ -146,15 +146,15 @@ public final class SyncMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(SyncMod::start);
         ServerLifecycleEvents.SERVER_STOPPING.register(SyncMod::stop);
         ServerLifecycleEvents.SERVER_STOPPED.register(SyncMod::stop);
-        ServerLevelEvents.UNLOAD.register((server,level)->worlds.remove(level));
-        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{
+        ServerWorldEvents.UNLOAD.register((server,level)->worlds.remove(level));
+        ServerChunkEvents.CHUNK_LOAD.register((level,chunk)->{
             if (stopping) return;
             var cache=cache(level);
-            cache.loaded.add(chunk.getPos().pack());
+            cache.loaded.add(chunk.getPos().toLong());
             cache.mark(chunk.getPos());
         });
         ServerChunkEvents.CHUNK_UNLOAD.register((level,chunk)->{
-            if (!stopping) cache(level).loaded.remove(chunk.getPos().pack());
+            if (!stopping) cache(level).loaded.remove(chunk.getPos().toLong());
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->server.execute(()->{
             hellos.remove(handler.player);
@@ -164,7 +164,7 @@ public final class SyncMod implements ModInitializer {
             if (stopping) return;
             var player=context.player();
             if (p.kind()==Packet.Kind.HELLO) {
-                if (p.dimension().equals(player.level().dimension().identifier().toString()) &&
+                if (p.dimension().equals(player.level().dimension().location().toString()) &&
                         ServerPlayNetworking.canSend(player,Packet.DOWN))
                     hellos.computeIfAbsent(player,k->new Handshake()).offer(p);
             } else {
@@ -178,7 +178,7 @@ public final class SyncMod implements ModInitializer {
             hellos.entrySet().removeIf(entry->{
                 var player=entry.getKey();
                 if (player.isRemoved() || !ServerPlayNetworking.canSend(player,Packet.DOWN)) return true;
-                var p=entry.getValue().poll(now,clients.get(player),player.level().dimension().identifier().toString());
+                var p=entry.getValue().poll(now,clients.get(player),player.level().dimension().location().toString());
                 if (p!=null) {
                     var next=new Subscription(player,p,background.plans);
                     next.inheritBudget(clients.get(player));
@@ -197,7 +197,7 @@ public final class SyncMod implements ModInitializer {
             worlds.forEach((level,cache)->cache.tick(level,executor,clients.values().stream().anyMatch(s->s.level==level)));
             mspt=server.getCurrentSmoothedTickTime();
             boolean slow=!Double.isFinite(mspt) || mspt>40;
-            clients.forEach((player,sub)->sub.prepare(player.chunkPosition().x(),player.chunkPosition().z(),
+            clients.forEach((player,sub)->sub.prepare(player.chunkPosition().x,player.chunkPosition().z,
                     player.getYRot(),server.getTickCount(),cache(sub.level),slow));
             outbound.tick(List.copyOf(clients.values()),now);
             if (prewarm!=null) {
@@ -208,7 +208,7 @@ public final class SyncMod implements ModInitializer {
                 if (c.playerFollowPrewarmEnabled && c.prewarmWhenPlayersOnline && prewarm.players>0) {
                     var targets=new ArrayList<Prewarm.Player>();
                     for (var p:server.getPlayerList().getPlayers()) {
-                        if (p.level().dimension().identifier().toString().equals(c.prewarmDimension))
+                        if (p.level().dimension().location().toString().equals(c.prewarmDimension))
                             targets.add(new Prewarm.Player(p.getGameProfile().name(),p.getBlockX(),p.getBlockZ()));
                     }
                     prewarm.follow(targets);
@@ -250,7 +250,7 @@ public final class SyncMod implements ModInitializer {
         return lines.toString();
     }
     static String status(ServerLevel level) {
-        return status(level.dimension().identifier().toString(),cache(level));
+        return status(level.dimension().location().toString(),cache(level));
     }
     static String status(String dimension,DimensionCache cache) {
         long online=clients.values().stream().mapToLong(s->s.sent).sum();
@@ -258,7 +258,7 @@ public final class SyncMod implements ModInitializer {
                 " analysisWorkers="+SyncConfig.get().analysisWorkers+" readWorkers="+SyncConfig.get().readWorkers+
                 " cullFarInterior="+SyncConfig.get().cullFarInterior+
                 " simplifyFarLight="+SyncConfig.get().simplifyFarLight+" liveCapture="+SyncConfig.get().liveCaptureEnabled+" "+cache.status()+" subscribers="+clients.size()+
-                " active="+clients.values().stream().map(s->s.level.dimension().identifier()).distinct().toList()+
+                " active="+clients.values().stream().map(s->s.level.dimension().location()).distinct().toList()+
                 " onlineBytes="+online+" totalBytes="+(offlineBytes+online)+
                 " compressedBytesOnline="+clients.values().stream().mapToLong(s->s.compressed).sum()+
                 " bodies="+clients.values().stream().mapToLong(s->s.bodiesSent).sum()+

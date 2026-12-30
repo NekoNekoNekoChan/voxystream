@@ -202,9 +202,9 @@ public final class Overlay {
     }
 
     void unload(ChunkPos pos) {
-        synchronized (incoming) { incoming.keySet().removeIf(p->p.x()==pos.x() && p.z()==pos.z()); }
+        synchronized (incoming) { incoming.keySet().removeIf(p->p.x()==pos.x && p.z()==pos.z); }
         local.removeIf(p->{
-            if (p.x()!=pos.x() || p.z()!=pos.z()) return false;
+            if (p.x()!=pos.x || p.z()!=pos.z) return false;
             patch(p,null);
             return true;
         });

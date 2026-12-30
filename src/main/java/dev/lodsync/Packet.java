@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
 
@@ -23,15 +23,15 @@ public record Packet(Kind kind, long session, long challenge, String dimension, 
         public int size() { return 32 + 16*children.size() + (wire == null ? 0 : wire.length); }
     }
 
-    public static final Type<Packet> UP = new Type<>(Identifier.fromNamespaceAndPath("voxystream","up_v2"));
-    public static final Type<Packet> DOWN = new Type<>(Identifier.fromNamespaceAndPath("voxystream","down_v2"));
+    public static final Type<Packet> UP = new Type<>(ResourceLocation.fromNamespaceAndPath("voxystream","up_v2"));
+    public static final Type<Packet> DOWN = new Type<>(ResourceLocation.fromNamespaceAndPath("voxystream","down_v2"));
     public static final int BATCH = 64;
     public static Packet batch(Kind kind, long session, List<Entry> entries) {
         return new Packet(kind, session, 0, "", 0, entries);
     }
     public static void register() {
-        PayloadTypeRegistry.serverboundPlay().register(UP, codec(true));
-        PayloadTypeRegistry.clientboundPlay().register(DOWN, codec(false));
+        PayloadTypeRegistry.playC2S().register(UP, codec(true));
+        PayloadTypeRegistry.playS2C().register(DOWN, codec(false));
     }
     @Override public Type<Packet> type() { return kind == Kind.HELLO || kind == Kind.REQUEST ? UP : DOWN; }
 

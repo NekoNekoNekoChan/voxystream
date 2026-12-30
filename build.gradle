@@ -1,12 +1,17 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.20'
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.20'
 }
 group = 'dev.lodsync'
-version = '0.4.1'
+version = '0.4.1+mc1.21.10'
 base { archivesName = project.archives_base_name }
 
 loom {
     splitEnvironmentSourceSets()
+    mixin {
+        useLegacyMixinAp = true
+        add sourceSets.main, 'voxystream.refmap.json'
+        add sourceSets.client, 'voxystream.client.refmap.json'
+    }
     mods {
         voxystream {
             sourceSet sourceSets.main
@@ -17,15 +22,18 @@ loom {
 
 repositories { mavenCentral() }
 dependencies {
-    minecraft 'com.mojang:minecraft:26.1.2'
-    implementation 'net.fabricmc:fabric-loader:0.19.3'
-    implementation 'net.fabricmc.fabric-api:fabric-api:0.155.2+26.1.2'
-    clientCompileOnly files('libs/voxy-0.2.18-beta-26.1.2.jar')
+    minecraft 'com.mojang:minecraft:1.21.10'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.138.4+1.21.10'
+    modClientCompileOnly files('libs/voxy-0.2.9-alpha-1.21.10.jar')
+    // VoxyConfig implements Sodium's OptionStorage in the 0.2.x alpha builds.
+    modClientCompileOnly files('libs/sodium-fabric-0.7.3+mc1.21.10.jar')
     include implementation('io.airlift:aircompressor:0.27')
     include implementation('com.h2database:h2:2.4.240')
     testImplementation 'junit:junit:4.13.2'
 }
-java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand version: project.version }
@@ -33,11 +41,28 @@ processResources {
 
 // Audit the actual universal artifact, including nested dependency bytecode.
 tasks.register('checkServerIsolation') {
-    dependsOn jar
-    inputs.file(jar.archiveFile)
+    dependsOn remapJar
+    inputs.file(remapJar.archiveFile)
+    inputs.file(provider { loom.mappingsFile })
     doLast {
         def denied = ['me/cortex/voxy', 'net/caffeinemc/mods/sodium', 'org/lwjgl',
                       'net/minecraft/client/', 'dev/lodsync/client/']
+        // Production bytecode names client classes class_N, too. Match whole
+        // intermediary names so class_31 cannot accidentally match class_310.
+        def clientTypes = new HashSet<String>()
+        loom.mappingsFile.withReader('UTF-8') { reader ->
+            def header = reader.readLine().split('\t').toList()
+            int named = header.indexOf('named') - 2
+            int intermediary = header.indexOf('intermediary') - 2
+            if (named < 1 || intermediary < 1) throw new GradleException('Missing Tiny namespaces')
+            reader.eachLine { line ->
+                if (line.startsWith('c\t')) {
+                    def names = line.split('\t')
+                    if (names[named].startsWith('net/minecraft/client/')) clientTypes.add(names[intermediary])
+                }
+            }
+        }
+        if (!clientTypes.contains('net/minecraft/class_310')) throw new GradleException('Missing client mappings')
         int count = 0
         def inspect
         inspect = { InputStream stream ->
@@ -48,13 +73,14 @@ tasks.register('checkServerIsolation') {
                     } else if (entry.name.endsWith('.class') && !entry.name.startsWith('dev/lodsync/client/')) {
                         String code = new String(zip.readAllBytes(), 'ISO-8859-1').replace('.', '/')
                         def forbidden = denied.find { code.contains(it) }
+                        if (!forbidden) forbidden = (code =~ /net\/minecraft\/class_[0-9]+(?:\$[\w$]+)?/).find { clientTypes.contains(it) }
                         if (forbidden) throw new GradleException("Forbidden reference in ${entry.name} -> $forbidden")
                         count++
                     }
                 }
             }
         }
-        jar.archiveFile.get().asFile.withInputStream { inspect(it) }
+        remapJar.archiveFile.get().asFile.withInputStream { inspect(it) }
         if (!count) throw new GradleException('Missing common classes')
         logger.lifecycle("Checked $count non-client classes including nested dependencies")
     }

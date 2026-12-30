@@ -132,7 +132,7 @@ final class Pyramid {
                 .map(p -> property(state,p)).sorted().forEach(props::add);
         String name=block+props;
         int id=stateNames.computeIfAbsent(name,k->states.size());
-        int dampening=state.getLightDampening();
+        int dampening=state.getLightBlock();
         int opacity=Mipper.opacity(dampening,state.getBlock() instanceof LeavesBlock);
         State value=pureShell ? new State(name,opacity,VisualPalette.plain(name),false,pureGround(block,dampening))
                 : new State(name,opacity);
@@ -163,7 +163,7 @@ final class Pyramid {
             for (int q=0;q<64;q++) {
                 var holder=s.blocks.getNoiseBiome(q&3,q>>4,q>>2&3);
                 local[q]=names.computeIfAbsent(holder,h->h.unwrapKey()
-                        .map(k->k.identifier().toString()).orElse("minecraft:plains"));
+                        .map(k->k.location().toString()).orElse("minecraft:plains"));
             }
             biomes.add(local);
         }

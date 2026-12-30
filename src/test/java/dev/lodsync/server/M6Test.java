@@ -126,7 +126,7 @@ public class M6Test {
             var c=new DimensionCache(bg.analysis);
             c.attach(db,M3Test.ID,M3Test.context);
             var snapshots=M3Test.context.parse(M3Test.nbt(0,0,"full"));
-            c.apply(Map.of(ChunkPos.pack(0,0),snapshots),true);
+            c.apply(Map.of(ChunkPos.asLong(0,0),snapshots),true);
             db.flush();
             c.drain();
             var sub=new Subscription(null,HELLO,4,bg.plans,p->{

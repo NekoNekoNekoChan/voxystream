@@ -4,7 +4,7 @@ import dev.lodsync.core.*;
 import me.cortex.voxy.common.world.other.Mapper;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +27,7 @@ final class ClientPalette {
     private static BlockState parse(String s) {
         int bracket=s.indexOf('[');
         if (bracket<=0 || !s.endsWith("]")) throw new IllegalArgumentException();
-        var block=BuiltInRegistries.BLOCK.getOptional(Identifier.parse(s.substring(0,bracket))).orElseThrow();
+        var block=BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(s.substring(0,bracket))).orElseThrow();
         BlockState state=block.defaultBlockState();
         String props=s.substring(bracket+1,s.length()-1);
         String previous="";
@@ -46,15 +46,15 @@ final class ClientPalette {
         if (name.isEmpty()) return 0;
         int sep=name.indexOf('|');
         BlockState state;
-        Identifier biome;
+        ResourceLocation biome;
         try {
             state=parse(name.substring(0,sep));
-            biome=Identifier.parse(name.substring(sep+1));
+            biome=ResourceLocation.parse(name.substring(sep+1));
         } catch (RuntimeException invalid) {
             if (++fallbacks==1) org.slf4j.LoggerFactory.getLogger("voxystream")
                     .warn("LOD unknown state, using stone for {}",name,invalid);
             state=Blocks.STONE.defaultBlockState();
-            biome=Biomes.PLAINS.identifier();
+            biome=Biomes.PLAINS.location();
         }
         var registry=level.registryAccess().lookupOrThrow(Registries.BIOME);
         var holder=registry.get(biome).orElseGet(()->registry.getOrThrow(Biomes.PLAINS));

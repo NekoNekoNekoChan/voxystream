@@ -33,7 +33,7 @@ final class AdminCommands {
             Help: help""";
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        var root=literal("voxylod").requires(hasPermission(LEVEL_GAMEMASTERS)).executes(ctx->reply(ctx,HELP));
+        var root=literal("voxylod").requires(source->source.hasPermission(2)).executes(ctx->reply(ctx,HELP));
         root.then(literal("help").executes(ctx->reply(ctx,HELP)));
         root.then(literal("status").executes(AdminCommands::status).then(literal("raw").executes(AdminCommands::status)));
         root.then(literal("players").executes(ctx->reply(ctx,SyncMod.players())));
@@ -54,7 +54,7 @@ final class AdminCommands {
     private static IntegerArgumentType coordinate() { return integer(-30000000,30000000); }
     private static void selection(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.then(literal("world").then(argument("dimension",DimensionArgument.dimension()).executes(ctx->{
-            SyncMod.selection.dimension=DimensionArgument.getDimension(ctx,"dimension").dimension().identifier().toString();
+            SyncMod.selection.dimension=DimensionArgument.getDimension(ctx,"dimension").dimension().location().toString();
             return reply(ctx,SyncMod.selection.describe());
         })));
         root.then(literal("center").executes(ctx->{
@@ -71,7 +71,7 @@ final class AdminCommands {
             var s=SyncMod.selection;
             s.x=pos.getX();
             s.z=pos.getZ();
-            return reply(ctx,s.describe()+" (shared spawn from "+data.dimension().identifier()+")");
+            return reply(ctx,s.describe()+" (shared spawn from "+data.dimension().location()+")");
         }));
         root.then(literal("radius").then(argument("value",word()).suggests((ctx,b)->SharedSuggestionProvider.suggest(
                 List.of("512","1024","2048","4096","128c","256c","512c","8r","16r"),b)).executes(ctx->{
@@ -91,7 +91,7 @@ final class AdminCommands {
 
     private static ServerLevel selectedLevel(CommandContext<CommandSourceStack> ctx) {
         for (var level:ctx.getSource().getServer().getAllLevels())
-            if (level.dimension().identifier().toString().equals(SyncMod.selection.dimension)) return level;
+            if (level.dimension().location().toString().equals(SyncMod.selection.dimension)) return level;
         return null;
     }
     private static int center(CommandContext<CommandSourceStack> ctx,int x,int z) {
@@ -173,7 +173,7 @@ final class AdminCommands {
             var o=ConfigManager.options().get(getString(ctx,"key"));
             if (o==null) return b.buildFuture();
             if (o.name().equals("prewarmDimension"))
-                return SharedSuggestionProvider.suggest(ctx.getSource().levels().stream().map(k->k.identifier().toString()),b);
+                return SharedSuggestionProvider.suggest(ctx.getSource().levels().stream().map(k->k.location().toString()),b);
             return SharedSuggestionProvider.suggest(o.choices().isEmpty()?List.of(o.initial().toString()):o.choices(),b);
         }).executes(ctx->edit(ctx,m->m.set(getString(ctx,"key"),getString(ctx,"value")))))));
         root.then(literal("reset").then(key().executes(ctx->edit(ctx,m->m.reset(getString(ctx,"key"))))));
@@ -192,7 +192,7 @@ final class AdminCommands {
         var live=SyncConfig.get();
         if ((!before.prewarmDimension.equals(live.prewarmDimension) ||
                 !before.autoPrewarmEnabled && live.autoPrewarmEnabled) && ctx.getSource().getServer()!=null &&
-                ctx.getSource().levels().stream().noneMatch(k->k.identifier().toString().equals(live.prewarmDimension)))
+                ctx.getSource().levels().stream().noneMatch(k->k.location().toString().equals(live.prewarmDimension)))
             message+=" Auto/follow inactive: dimension "+live.prewarmDimension+" is not loaded.";
         return reply(ctx,message);
     }

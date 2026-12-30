@@ -13,36 +13,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import java.io.IOException;
-import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.*;
 
 import static dev.lodsync.Packet.Kind.*;
 
 public final class ClientSession {
-    private static volatile boolean holderResolved;
-    private static volatile MethodHandle holderGetter;
-
+    // All three alpha builds mix this interface into LevelRenderer.
+    // Only 0.2.9 also exposes a static getNullable() convenience wrapper.
     private static VoxyRenderSystem currentRenderer() {
-        MethodHandle getter = holderGetter;
-        if (!holderResolved) {
-            var lookup = MethodHandles.publicLookup();
-            var type = MethodType.methodType(VoxyRenderSystem.class);
-            for (String name : new String[] {
-                    "me.cortex.voxy.client.core.IVoxyRenderSystemHolder",
-                    "me.cortex.voxy.client.core.IGetVoxyRenderSystem"
-            }) {
-                try {
-                    getter = lookup.findStatic(Class.forName(name), "getNullable", type);
-                    break;
-                } catch (Throwable ignored) {}
-            }
-            holderGetter = getter;
-            holderResolved = true;
-        }
-        if (getter == null) return null;
-        try { return (VoxyRenderSystem) getter.invokeExact(); }
-        catch (Throwable ignored) { return null; }
+        Object levelRenderer=Minecraft.getInstance().levelRenderer;
+        return levelRenderer instanceof IGetVoxyRenderSystem holder ? holder.getVoxyRenderSystem() : null;
     }
 
     private static ClientSession current;
@@ -83,7 +64,7 @@ public final class ClientSession {
     private ClientSession(Minecraft mc,VoxyRenderSystem renderer) {
         this.renderer=renderer;
         level=mc.level;
-        dimension=level.dimension().identifier().toString();
+        dimension=level.dimension().location().toString();
         palette=new ClientPalette(renderer.getEngine().getMapper(),level);
         overlay=new Overlay(renderer);
         var server=mc.getCurrentServer();
@@ -94,7 +75,7 @@ public final class ClientSession {
         ClientPlayNetworking.registerGlobalReceiver(Packet.DOWN,(p,ctx)->{
             if (current!=null && current.level==ctx.client().level) current.receive(p);
         });
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((mc,level)->reset());
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((mc,level)->reset());
         ClientPlayConnectionEvents.DISCONNECT.register((listener,mc)->reset());
         ClientChunkEvents.CHUNK_UNLOAD.register((level,chunk)->{
             if (current!=null && current.level==level) current.overlay.unload(chunk.getPos());
@@ -108,14 +89,14 @@ public final class ClientSession {
             if (current!=null) current.tick(mc);
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher,registry)->
-                dispatcher.register(ClientCommands.literal("voxylodclient")
-                        .then(ClientCommands.literal("diag").executes(ctx->command(ctx.getSource(),false)))
-                        .then(ClientCommands.literal("treecheck").executes(ctx->{
+                dispatcher.register(ClientCommandManager.literal("voxylodclient")
+                        .then(ClientCommandManager.literal("diag").executes(ctx->command(ctx.getSource(),false)))
+                        .then(ClientCommandManager.literal("treecheck").executes(ctx->{
                             TreeProbe.verify();
                             ctx.getSource().sendFeedback(Component.literal("CPU tree integrity OK (3 scenarios)"));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("fixture").executes(ctx->command(ctx.getSource(),true)))));
+                        .then(ClientCommandManager.literal("fixture").executes(ctx->command(ctx.getSource(),true)))));
     }
 
     private static int command(FabricClientCommandSource source,boolean fixture) {
@@ -280,7 +261,7 @@ public final class ClientSession {
 
     private void tick(Minecraft mc) {
         if (!sent && !mc.isLocalServer() && ClientPlayNetworking.canSend(Packet.UP)) {
-            int radius=(int)(VoxyConfig.CONFIG.sectionRenderDistance*32);
+            int radius=VoxyConfig.CONFIG.sectionRenderDistance*32;
             helloTime=System.nanoTime();
             ClientPlayNetworking.send(new Packet(HELLO,0,challenge,dimension,radius,List.of(),capacity));
             sent=true;

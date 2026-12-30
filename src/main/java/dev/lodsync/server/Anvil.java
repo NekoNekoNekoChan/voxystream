@@ -30,7 +30,9 @@ final class Anvil implements AutoCloseable {
         file=FileChannel.open(dir.resolve("r."+rx+"."+rz+".mca"),StandardOpenOption.READ);
         try {
             read(file,ByteBuffer.allocate(8192),0).asIntBuffer().get(offsets);
-            long sectors=file.size()/4096;
+            // An open vanilla region can end immediately after its last payload.
+            // Only padding may be absent. The prefix and body still require exact reads.
+            long sectors=Math.ceilDiv(file.size(),4096);
             var owners=new HashMap<Integer,Integer>();
             for (int i=0;i<1024;i++) {
                 int ptr=offsets[i], start=ptr>>>8, count=ptr&255;

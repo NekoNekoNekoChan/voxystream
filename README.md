@@ -1,8 +1,8 @@
 # VoxyStream
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.1%20~%2026.3-brightgreen.svg)](https://www.minecraft.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.9%20~%2026.3-brightgreen.svg)](https://www.minecraft.net/)
 [![Loader](https://img.shields.io/badge/Fabric-0.18.4+-blue.svg)](https://fabricmc.net/)
-[![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://adoptium.net/)
+[![Java](https://img.shields.io/badge/Java-21%20%2F%2025-orange.svg)](https://adoptium.net/)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 **Server-side distant terrain streaming for [Voxy](https://modrinth.com/mod/voxy).**
@@ -99,13 +99,15 @@ Different server LOD tools make very different trade-offs in wire format, stream
 
 ## Requirements & Version Matrix
 
-All releases require **Java `25`** and ship as a single universal JAR (drop the same file into `mods/` on both the dedicated server and Voxy clients).
+All releases ship as a single universal JAR—drop the matching file for your Minecraft version into `mods/` on both the dedicated server and Voxy clients (`1.21.x` uses standard Java 21; `26.x` uses Java 25).
 
-| Minecraft | Release Artifact | Branch | Fabric Loader / API | Supported Voxy Builds *(client optional)* |
-| --- | --- | --- | --- | --- |
-| `26.1` – `26.1.2` (`~26.1`) | `voxy-lod-sync-0.4.0.jar` | `main` | `0.18.4+` / `0.144.0+` | `0.2.18-beta` *(rec.)*, `0.2.16-beta`, `0.2.15-beta`, `0.2.14-alpha` |
-| `26.2` (`~26.2`) | `voxy-lod-sync-0.4.0+mc26.2.jar` | `mc26.2` | `0.18.4+` / `0.161.2+` | `0.2.19-beta` *(rec., pair with Sodium `0.9.2`)*, `0.2.18-beta`, `0.2.17-beta`, `0.2.17-alpha` |
-| `26.3` (`~26.3`) | `voxy-lod-sync-0.4.0+mc26.3.jar` | `mc26.3` | `0.19.3+` / `0.170.0+` | `0.2.21-beta` *(rec., works with Sodium `0.9.4`)*, `0.2.20-beta` |
+| Minecraft | Release Artifact (`v0.4.1`) | Branch | Java | Fabric Loader / API | Supported Voxy Builds *(client optional)* |
+| --- | --- | --- | --- | --- | --- |
+| `1.21.9` – `1.21.10` | `voxy-lod-sync-0.4.1+mc1.21.10.jar` | `mc1.21.10` | `21+` | `0.18.4+` / `0.134.1+` | `0.2.9-alpha` *(rec., Sodium `0.7.3`)*, `0.2.6-alpha`, `0.2.5-alpha` |
+| `1.21.11` | `voxy-lod-sync-0.4.1+mc1.21.11.jar` | `mc1.21.11` | `21+` | `0.18.4+` / `0.141.7+` | `0.2.16-beta` *(rec., Sodium `0.8.11`)*, `0.2.15-beta`, `0.2.13-alpha`, `0.2.12-alpha`, `0.2.11-alpha` |
+| `26.1` – `26.1.2` (`~26.1`) | `voxy-lod-sync-0.4.1.jar` | `main` | `25+` | `0.18.4+` / `0.144.0+` | `0.2.18-beta` *(rec.)*, `0.2.16-beta`, `0.2.15-beta`, `0.2.14-alpha` |
+| `26.2` (`~26.2`) | `voxy-lod-sync-0.4.1+mc26.2.jar` | `mc26.2` | `25+` | `0.18.4+` / `0.161.2+` | `0.2.19-beta` *(rec., Sodium `0.9.2`)*, `0.2.18-beta`, `0.2.17-beta`, `0.2.17-alpha` |
+| `26.3` (`~26.3`) | `voxy-lod-sync-0.4.1+mc26.3.jar` | `mc26.3` | `25+` | `0.19.3+` / `0.170.0+` | `0.2.21-beta` *(rec., Sodium `0.9.4`)*, `0.2.20-beta` *(Sodium `0.9.2`)* |
 
 > **Notes**: Mod ID is `lodsync`. On `26.1` / `26.1.1`, Voxy supports `0.2.14-alpha` and `0.2.15-beta`; on `26.1.2`, all four builds are supported. `26.4` is pending an official Voxy release.
 
@@ -113,7 +115,7 @@ All releases require **Java `25`** and ship as a single universal JAR (drop the 
 
 ## Quick Start
 
-1. Drop `voxy-lod-sync-0.4.0.jar` into `mods/` on your dedicated server and on any client running Voxy.
+1. Drop `voxy-lod-sync-0.4.1.jar` into `mods/` on your dedicated server and on any client running Voxy.
 2. Start the server once to generate `config/lodsync.json`, then check storage health:
    ```text
    /voxylod persist info
@@ -173,7 +175,7 @@ Clients cap their own local disk cache via `clientCacheMaxBytes` in their local 
    ```bash
    ./gradlew check jar
    ```
-4. Output JAR: `build/libs/voxy-lod-sync-0.4.0.jar`.
+4. Output JAR: `build/libs/voxy-lod-sync-0.4.1.jar`.
 
 ---
 

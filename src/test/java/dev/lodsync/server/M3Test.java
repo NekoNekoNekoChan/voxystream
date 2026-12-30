@@ -30,6 +30,9 @@ import static org.junit.Assert.*;
 public class M3Test {
     @Rule public TemporaryFolder temp=new TemporaryFolder();
     static Anvil.Context context;
+    private static int dataVersion() {
+        return SharedConstants.getCurrentVersion().dataVersion().version();
+    }
     static final String ID="minecraft:overworld";
     private final SyncConfig config=new SyncConfig();
     private Path root,path;
@@ -181,7 +184,7 @@ public class M3Test {
 
     static CompoundTag nbt(int x,int z,String status) {
         var tag=new CompoundTag();
-        tag.putInt("DataVersion",4790);
+        tag.putInt("DataVersion",dataVersion());
         tag.putInt("xPos",x);
         tag.putInt("zPos",z);
         tag.putString("Status",status);
@@ -247,6 +250,23 @@ public class M3Test {
         }
     }
 
+    @Test public void openRegionMayOmitLastSectorPaddingButNotPayload() throws Exception {
+        var path=region(0,0,2,false,nbt(0,0,"minecraft:full"));
+        var bytes=Files.readAllBytes(path);
+        int end=8192+4+ByteBuffer.wrap(bytes).getInt(8192);
+        assertTrue(end<bytes.length);
+        Files.write(path,Arrays.copyOf(bytes,end));
+        try (var file=new Anvil(root,0,0)) {
+            assertEquals(2,context.parse(file.read(0,0)).size());
+        }
+        for (int size:new int[]{end-1,8196,8192}) {
+            Files.write(path,Arrays.copyOf(bytes,size));
+            try (var file=new Anvil(root,0,0)) {
+                assertThrows(IOException.class,()->file.read(0,0));
+            }
+        }
+    }
+
     @Test public void rejectInvalidAndNonFull() throws Exception {
         var tag=nbt(-1,0,"minecraft:structure_starts");
         var path=region(-1,0,2,false,tag);
@@ -255,7 +275,7 @@ public class M3Test {
             assertNull(file.read(-2,0));
         }
         tag.putString("Status","minecraft:full");
-        tag.putInt("DataVersion",4789);
+        tag.putInt("DataVersion",dataVersion()-1);
         assertEquals(Anvil.Status.OLD_VERSION,Anvil.status(tag));
         region(-1,0,2,false,nbt(0,0,"full"));
         try (var file=new Anvil(root,-1,0)) { assertThrows(IOException.class,()->file.read(-1,0)); }
@@ -370,7 +390,7 @@ public class M3Test {
         try (var file=new Anvil(root,0,0)) { assertThrows(IOException.class,()->file.read(0,0)); }
         tag.getListOrEmpty("sections").getCompound(0).orElseThrow().putByteArray("SkyLight",new byte[2047]);
         assertThrows(IOException.class,()->context.parse(tag));
-        tag.putInt("DataVersion",4791);
+        tag.putInt("DataVersion",dataVersion()+1);
         assertEquals(Anvil.Status.FUTURE_VERSION,Anvil.status(tag));
     }
 

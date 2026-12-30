@@ -23,6 +23,8 @@ public final class Overlay {
     }
     private static volatile Overlay active;
     private final WorldEngine world;
+    private final int water;
+    private final ThreadLocal<Map<Long,View>> baking = new ThreadLocal<>();
     private final AsyncNodeManager nodes;
     private volatile Map<Long,View> views = Map.of();
     private record Build(WorldSection source, View[] faces) {}
@@ -38,6 +40,7 @@ public final class Overlay {
 
     Overlay(VoxyRenderSystem renderer) {
         world = renderer.getEngine();
+        water = world.getMapper().getIdForBlockState(net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
         nodes = ((RendererAccess)(Object)renderer).lodsync$nodes();
         active = this;
     }
@@ -67,22 +70,33 @@ public final class Overlay {
     }
 
     public static WorldSection neighbor(WorldEngine world,int l,int x,int y,int z,WorldSection center) {
-        long key = WorldEngine.getWorldSectionId(l,x,y,z);
-        if (!managed(center.key)) return world.acquire(l,x,y,z);
-        // Across different refinement groups the peer can still be drawing its ancestor.
-        if (l==4 || SectionKey.unpack(key).parent().equals(SectionKey.unpack(center.key).parent())) {
-            var peer = acquire(world,key);
-            // A sibling can itself be refined. Its coarse occupancy cannot
-            // safely hide a boundary face on the terminal side of the join.
-            if (peer!=null) {
-                if (peer.getNonEmptyChildren()==0) return peer;
-                peer.release();
-            }
+        Overlay o=active;
+        if (o==null || o.world!=world) return world.acquire(l,x,y,z);
+        var snapshot=o.baking.get();
+        if (snapshot==null || !snapshot.containsKey(center.key)) return world.acquire(l,x,y,z);
+        var key=new SectionKey(l,x,y,z);
+        boolean horizontal=y==center.y;
+        View view=horizontal ? WaterFaces.resolve(snapshot,key) : snapshot.get(key.packed());
+        WorldSection peer=view==null ? null : view.section;
+        if (peer!=null && !peer.tryAcquire()) peer=null; // withdrawn, rejected by current()
+        if (peer!=null) {
+            o.reads.increment();
+            // Only siblings and roots share the original opaque culling policy.
+            if (peer.lvl==l && peer.getNonEmptyChildren()==0 &&
+                    (l==4 || key.parent().equals(SectionKey.unpack(center.key).parent()))) return peer;
         }
-        var air = WorldSection._createRawUntrackedUnsafeSection(l,x,y,z);
-        air.acquire();
-        Arrays.fill(air._unsafeGetRawDataArray(),15L<<56);
-        return air;
+        try {
+            var air=WorldSection._createRawUntrackedUnsafeSection(l,x,y,z);
+            air.acquire();
+            var data=air._unsafeGetRawDataArray();
+            Arrays.fill(data,15L<<56);
+            if (horizontal && peer!=null)
+                WaterFaces.join(data,center._unsafeGetRawDataArray(),peer._unsafeGetRawDataArray(),
+                        o.water,key,peer.lvl,x-center.x,z-center.z);
+            return air;
+        } finally {
+            if (peer!=null) peer.release();
+        }
     }
 
     public static byte mask(AsyncNodeManager owner,long key,byte original) {
@@ -95,7 +109,8 @@ public final class Overlay {
         View[] result=new View[6];
         for (int i=0; i<6; i++) {
             var d=DIRECTIONS[i];
-            result[i]=snapshot.get(WorldEngine.getWorldSectionId(center.lvl,center.x+d[0],center.y+d[1],center.z+d[2]));
+            var key=new SectionKey(center.lvl,center.x+d[0],center.y+d[1],center.z+d[2]);
+            result[i]=d[1]==0 ? WaterFaces.resolve(snapshot,key) : snapshot.get(key.packed());
         }
         return result;
     }
@@ -118,10 +133,12 @@ public final class Overlay {
         boolean acquired=v.section.tryAcquire();
         WorldSection source=acquired ? v.section : held;
         try {
+            o.baking.set(snapshot);
             var built=factory.generateMesh(source);
             o.results.put(built,new Build(source,faces(snapshot,source)));
             return built;
         } finally {
+            o.baking.remove();
             if (acquired) source.release();
         }
     }
@@ -266,6 +283,19 @@ public final class Overlay {
                 View prev=old.get(key);
                 int flags = prev!=null && prev.section.getNonEmptyChildren()==v.section.getNonEmptyChildren() ? 1 : 3;
                 nodes.worldEvent(v.section,flags,63);
+            } else if (v.section.lvl<4) {
+                // 63 already remeshes direct neighbours. Ancestor-only changes
+                // have no same-level event, so refresh the dependent mesh once.
+                var s=v.section;
+                for (var d:DIRECTIONS) {
+                    if (d[1]!=0) continue;
+                    var k=new SectionKey(s.lvl,s.x+d[0],s.y,s.z+d[2]);
+                    if (!next.containsKey(k.packed()) && !old.containsKey(k.packed())
+                            && WaterFaces.changed(old,next,k)) {
+                        nodes.worldEvent(s,WorldEngine.UPDATE_TYPE_BLOCK_BIT,0);
+                        break;
+                    }
+                }
             }
         });
         old.forEach((key,v)->{
